@@ -3,6 +3,19 @@
 -- returned only as an approximate distance by the bounded-radius RPCs.
 create extension if not exists pgcrypto;
 
+-- Expand local assistance categories without replacing existing provider records.
+alter table public.service_providers
+    drop constraint if exists service_providers_category_check;
+alter table public.service_providers
+    add constraint service_providers_category_check check (category in (
+        'Electrician','Plumber','Mason','Carpenter','Painter',
+        'House cleaner / Helper','AC repair','Appliance repair','Driver',
+        'Mechanic','Mobile repair','Computer repair','Cleaning service',
+        'Pest control','Gardener','Tutor','Cook','Babysitter','Elder care',
+        'Delivery service','Tailor','Beauty & Salon','Photographer',
+        'Event services','Other'
+    ));
+
 alter table public.service_providers
     add column if not exists verification_level text not null default 'unverified'
         check (verification_level in ('unverified','phone_verified','document_verified','admin_verified')),
