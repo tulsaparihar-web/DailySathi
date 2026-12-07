@@ -78,7 +78,32 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
     var reportTarget by remember { mutableStateOf<NeighborhoodListing?>(null) }
     var reportReason by remember { mutableStateOf("other") }
     var reportDetails by remember { mutableStateOf("") }
+    var selectedProvider by remember { mutableStateOf<NearbyRepairProvider?>(null) }
+    var providerRates by remember { mutableStateOf<List<ProviderRateCard>>(emptyList()) }
+    var providerReviews by remember { mutableStateOf<List<ProviderCommunityReview>>(emptyList()) }
+    var showProviderDetails by remember { mutableStateOf(false) }
+    var providerDetailsBusy by remember { mutableStateOf(false) }
+    var reviewRating by remember { mutableIntStateOf(5) }
+    var reviewDraft by remember { mutableStateOf("") }
 
+    fun loadProviderDetails(provider: NearbyRepairProvider) {
+        selectedProvider = provider
+        showProviderDetails = true
+        providerDetailsBusy = true
+        providerRates = emptyList()
+        providerReviews = emptyList()
+        scope.launch {
+            val ratesResult = runCatching { api.getProviderRates(provider.id) }
+            val reviewsResult = runCatching { api.getProviderReviews(provider.id) }
+            ratesResult.onSuccess { providerRates = it }
+            reviewsResult.onSuccess { providerReviews = it }
+            if (ratesResult.isFailure || reviewsResult.isFailure) {
+                message = if (hindi) "दर या समीक्षाएँ लोड नहीं हो सकीं। कृपया फिर कोशिश करें।"
+                    else "Rates or reviews could not be loaded. Please try again."
+            }
+            providerDetailsBusy = false
+        }
+    }
 
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -292,6 +317,14 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
                                 provider.distanceKm, provider.averageRating, provider.reviewCount),
                                 color = MarketplaceMuted, fontSize = 12.sp)
                             if (provider.description.isNotBlank()) Text(provider.description, color = MarketplaceMuted, fontSize = 12.sp)
+                            TextButton(
+                                onClick = { loadProviderDetails(provider) },
+                                contentPadding = PaddingValues(horizontal = 0.dp, vertical = 2.dp)
+                            ) {
+                                Icon(Icons.Default.Star, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(Modifier.width(5.dp))
+                                Text(if (hindi) "रेट कार्ड और समीक्षाएँ" else "Rates & reviews")
+                            }
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 OutlinedButton(onClick = { context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + provider.phone))) },
                                     modifier = Modifier.weight(1f)) {
@@ -401,6 +434,138 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
                     }
                 }
             }
+        }
+    }
+
+    if (showProviderDetails) {
+        selectedProvider?.let { provider ->
+            AlertDialog(
+                onDismissRequest = { showProviderDetails = false },
+                title = { Text(provider.businessName, color = MarketplaceNavy, fontWeight = FontWeight.Bold) },
+                text = {
+                    Column(
+                        Modifier.fillMaxWidth().heightIn(max = 440.dp).verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Text(
+                            categoryLabel(provider.category, hindi) + " · " + provider.area + ", " + provider.city,
+                            color = MarketplaceTeal,
+                            fontSize = 12.sp
+                        )
+                        Text(
+                            String.format(java.util.Locale.US, "★ %.1f (%d)", provider.averageRating, provider.reviewCount),
+                            color = MarketplaceMuted,
+                            fontSize = 13.sp
+                        )
+                        HorizontalDivider()
+                        Text(if (hindi) "अनुमानित सेवा दरें" else "Indicative service rates",
+                            color = MarketplaceNavy, fontWeight = FontWeight.SemiBold)
+                        if (providerDetailsBusy && providerRates.isEmpty() && providerReviews.isEmpty()) {
+                            LinearProgressIndicator(Modifier.fillMaxWidth())
+                        } else if (providerRates.isEmpty()) {
+                            Text(
+                                if (hindi) "अभी कोई दर सूची उपलब्ध नहीं है। काम शुरू करने से पहले सेवा प्रदाता से कीमत की पुष्टि करें।"
+                                else "No rate card is available yet. Confirm the price with the provider before work begins.",
+                                color = MarketplaceMuted, fontSize = 12.sp
+                            )
+                        } else {
+                            providerRates.forEach { rate ->
+                                Surface(color = Color(0xFFF3F6F8), shape = RoundedCornerShape(10.dp)) {
+                                    Column(Modifier.fillMaxWidth().padding(10.dp)) {
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Text(rate.serviceName, modifier = Modifier.weight(1f),
+                                                color = MarketplaceNavy, fontWeight = FontWeight.Medium)
+                                            Text(
+                                                if (rate.minRate == rate.maxRate) "₹${rate.minRate.toLong()}"
+                                                else "₹${rate.minRate.toLong()}–₹${rate.maxRate.toLong()}",
+                                                color = MarketplaceTeal, fontWeight = FontWeight.Bold
+                                            )
+                                        }
+                                        Text(rate.rateUnit, color = MarketplaceMuted, fontSize = 11.sp)
+                                        if (rate.notes.isNotBlank()) Text(rate.notes, color = MarketplaceMuted, fontSize = 11.sp)
+                                    }
+                                }
+                            }
+                        }
+                        HorizontalDivider()
+                        Text(if (hindi) "ग्राहक समीक्षाएँ" else "Community reviews",
+                            color = MarketplaceNavy, fontWeight = FontWeight.SemiBold)
+                        if (providerReviews.isEmpty()) {
+                            Text(if (hindi) "अभी कोई समीक्षा नहीं है।" else "No reviews yet.",
+                                color = MarketplaceMuted, fontSize = 12.sp)
+                        } else {
+                            providerReviews.forEach { review ->
+                                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                    Text("★".repeat(review.rating.coerceIn(1, 5)),
+                                        color = Color(0xFFB7791F), fontWeight = FontWeight.SemiBold)
+                                    if (review.reviewText.isNotBlank()) Text(review.reviewText,
+                                        color = MarketplaceNavy, fontSize = 12.sp)
+                                    Text(review.createdAt.take(10), color = MarketplaceMuted, fontSize = 10.sp)
+                                }
+                            }
+                        }
+                        HorizontalDivider()
+                        Text(if (hindi) "अपना अनुभव साझा करें" else "Share your experience",
+                            color = MarketplaceNavy, fontWeight = FontWeight.SemiBold)
+                        if (session == null) {
+                            Text(if (hindi) "समीक्षा देने के लिए मोबाइल OTP से साइन इन करें।"
+                                else "Sign in with phone OTP to submit a review.",
+                                color = MarketplaceMuted, fontSize = 12.sp)
+                        } else {
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                (1..5).forEach { rating ->
+                                    FilterChip(
+                                        selected = reviewRating == rating,
+                                        onClick = { reviewRating = rating },
+                                        label = { Text("★ $rating") }
+                                    )
+                                }
+                            }
+                            OutlinedTextField(
+                                value = reviewDraft,
+                                onValueChange = { reviewDraft = it.take(500) },
+                                label = { Text(if (hindi) "समीक्षा (वैकल्पिक)" else "Review (optional)") },
+                                modifier = Modifier.fillMaxWidth(),
+                                minLines = 2
+                            )
+                        }
+                    }
+                },
+                confirmButton = {
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        if (session == null) {
+                            TextButton(onClick = {
+                                authPurpose = "review"
+                                showPhoneDialog = true
+                            }) { Text(if (hindi) "साइन इन" else "Sign in") }
+                        } else {
+                            TextButton(enabled = !providerDetailsBusy, onClick = {
+                                val current = session
+                                if (current != null) {
+                                    providerDetailsBusy = true
+                                    scope.launch {
+                                        runCatching {
+                                            api.submitProviderReview(current, provider.id, reviewRating, reviewDraft.trim())
+                                        }.onSuccess {
+                                            reviewDraft = ""
+                                            message = if (hindi) "आपकी समीक्षा सहेज दी गई।" else "Your review has been saved."
+                                            runCatching { api.getProviderReviews(provider.id) }
+                                                .onSuccess { providerReviews = it }
+                                        }.onFailure {
+                                            message = it.message ?: if (hindi) "समीक्षा सहेजी नहीं जा सकी।"
+                                                else "Unable to save your review."
+                                        }
+                                        providerDetailsBusy = false
+                                    }
+                                }
+                            }) { Text(if (providerDetailsBusy) "…" else if (hindi) "समीक्षा भेजें" else "Submit review") }
+                        }
+                        TextButton(onClick = { showProviderDetails = false }) {
+                            Text(if (hindi) "बंद करें" else "Close")
+                        }
+                    }
+                }
+            )
         }
     }
 
