@@ -512,12 +512,16 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
                                 else "Sign in with phone OTP to submit a review.",
                                 color = MarketplaceMuted, fontSize = 12.sp)
                         } else {
-                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
                                 (1..5).forEach { rating ->
                                     FilterChip(
                                         selected = reviewRating == rating,
                                         onClick = { reviewRating = rating },
-                                        label = { Text("★ $rating") }
+                                        modifier = Modifier.weight(1f),
+                                        label = { Text("★$rating", fontSize = 10.sp) }
                                     )
                                 }
                             }
