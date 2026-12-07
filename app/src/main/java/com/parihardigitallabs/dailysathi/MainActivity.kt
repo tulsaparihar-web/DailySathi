@@ -421,7 +421,7 @@ private fun HomeScreen(
                 Column {
                     Text("PARIHAR DIGITAL LABS", color = Teal, fontSize = 10.sp,
                         fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
-                    Text("DailySathi", color = Navy, fontSize = 27.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("आस-पास", color = Navy, fontSize = 27.sp, fontWeight = FontWeight.ExtraBold)
                     Text(if (hindi) "आपका हर दिन, व्यवस्थित।" else "Your day, organized.",
                         color = Slate.copy(alpha = .72f), fontSize = 14.sp)
                 }
@@ -759,7 +759,7 @@ private fun LocalServicesScreen(hindi: Boolean, modifier: Modifier) {
     var providerQuery by remember { mutableStateOf("") }
     var providerCategory by remember { mutableStateOf("All") }
     var favoritesOnly by remember { mutableStateOf(false) }
-    var selectedMode by remember { mutableStateOf("MAPS") }
+    var selectedMode by remember { mutableStateOf("MARKETPLACE") }
     var showAddProvider by remember { mutableStateOf(false) }
     var providerBeingEdited by remember { mutableStateOf<LocalServiceProvider?>(null) }
     var providerPendingDelete by remember { mutableStateOf<LocalServiceProvider?>(null) }
@@ -828,7 +828,10 @@ private fun LocalServicesScreen(hindi: Boolean, modifier: Modifier) {
         Text(if (hindi) "मैप्स पर खोजें या अपनी स्थानीय सेवा सूची बनाएँ।" else "Search on Maps or build your own local provider list.",
             color = Slate.copy(alpha = .68f), fontSize = 13.sp)
         Spacer(Modifier.height(14.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
             FilterChip(selected = selectedMode == "MAPS", onClick = { selectedMode = "MAPS" },
                 label = { Text(if (hindi) "मैप्स पर खोजें" else "Search Maps") },
                 leadingIcon = { Icon(Icons.Default.Map, contentDescription = null) })
@@ -1100,7 +1103,7 @@ private fun LocalServicesScreen(hindi: Boolean, modifier: Modifier) {
             append(if (hindi) "मोबाइल: " else "Phone: ").append(provider.phone)
             if (provider.area.isNotBlank()) append("\n").append(if (hindi) "इलाका: " else "Area: ").append(provider.area)
             if (provider.details.isNotBlank()) append("\n").append(if (hindi) "विवरण: " else "Details: ").append(provider.details)
-            append("\n\n").append(if (hindi) "DailySathi से साझा किया गया" else "Shared via DailySathi")
+            append("\n\n").append(if (hindi) "आस-पास से साझा किया गया" else "Shared via Aas Paas")
         }
         AlertDialog(
             onDismissRequest = { selectedProvider = null },
