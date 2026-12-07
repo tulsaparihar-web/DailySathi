@@ -41,8 +41,10 @@ private val MarketplaceMuted = Color(0xFF64748B)
 private val MarketplaceSurface = Color.White
 
 private val resaleCategories = listOf(
-    "Furniture", "Kids items", "Electronics", "Books",
-    "Home & Kitchen", "Clothing", "Sports & Hobby", "Other"
+    "Furniture", "Kids items", "Electronics", "Mobile & Accessories",
+    "Home Appliances", "Books & Stationery", "Home & Kitchen",
+    "Clothing", "Groceries", "Sports & Hobby", "Tools & Equipment",
+    "Vehicles & Parts", "Other"
 )
 
 @Composable
@@ -366,7 +368,7 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
                             }
                             Text(resaleCategoryLabel(item.category, hindi) + " · " + item.area + ", " + item.city,
                                 color = MarketplaceMuted, fontSize = 12.sp)
-                            Text((if (hindi) "स्थिति: " else "Condition: ") + item.itemCondition.replace('_',' ') +
+                            Text((if (hindi) "स्थिति: " else "Condition: ") + conditionLabel(item.itemCondition, hindi) +
                                 " · " + String.format(java.util.Locale.US, "%.1f km", item.distanceKm),
                                 color = MarketplaceMuted, fontSize = 11.sp)
                             if (item.description.isNotBlank()) Text(item.description, color = MarketplaceNavy, fontSize = 13.sp)
@@ -774,19 +776,18 @@ private fun CreateNeighborhoodListingDialog(
                         Text(item, fontSize = 13.sp)
                     }
                 }
+                Text(if (hindi) "वस्तु नई है या पुरानी?" else "Is this item new or pre-owned?", fontWeight = FontWeight.SemiBold)
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf("new", "like_new", "good", "fair").forEach { item ->
+                        FilterChip(selected = condition == item, onClick = { condition = item },
+                            label = { Text(conditionLabel(item, hindi)) })
+                    }
+                }
                 Text(if (hindi) "लिस्टिंग का प्रकार" else "Listing type", fontWeight = FontWeight.SemiBold)
                 Row {
                     listOf("sale", "swap", "free").forEach { item ->
                         FilterChip(selected = type == item, onClick = { type = item },
                             label = { Text(when(item) { "sale" -> if (hindi) "बेचें" else "Sale"; "swap" -> if (hindi) "बदलें" else "Swap"; else -> if (hindi) "मुफ़्त" else "Free" }) },
-                            modifier = Modifier.padding(end = 4.dp))
-                    }
-                }
-                Text(if (hindi) "वस्तु की स्थिति" else "Item condition", fontWeight = FontWeight.SemiBold)
-                Row {
-                    listOf("like_new", "good", "fair").forEach { item ->
-                        FilterChip(selected = condition == item, onClick = { condition = item },
-                            label = { Text(when(item) { "like_new" -> if (hindi) "लगभग नई" else "Like new"; "good" -> if (hindi) "अच्छी" else "Good"; else -> if (hindi) "सामान्य" else "Fair" }) },
                             modifier = Modifier.padding(end = 4.dp))
                     }
                 }
@@ -892,15 +893,27 @@ private fun resaleCategoryLabel(value: String, hindi: Boolean): String = if (!hi
     "Furniture" -> "फर्नीचर"
     "Kids items" -> "बच्चों का सामान"
     "Electronics" -> "इलेक्ट्रॉनिक्स"
-    "Books" -> "किताबें"
+    "Mobile & Accessories" -> "मोबाइल और एक्सेसरीज़"
+    "Home Appliances" -> "घरेलू उपकरण"
+    "Books & Stationery" -> "किताबें और स्टेशनरी"
     "Home & Kitchen" -> "घर और रसोई"
     "Clothing" -> "कपड़े"
+    "Groceries" -> "किराना"
     "Sports & Hobby" -> "खेल और शौक"
+    "Tools & Equipment" -> "औज़ार और उपकरण"
+    "Vehicles & Parts" -> "वाहन और पुर्ज़े"
     "Other" -> "अन्य"
     else -> value
 }
 
-private fun conditionLabel(value: String, hindi: Boolean): String = if (!hindi) value.replace('_', ' ') else when (value) {
+private fun conditionLabel(value: String, hindi: Boolean): String = if (!hindi) when (value) {
+    "new" -> "Brand new"
+    "like_new" -> "Like new"
+    "good" -> "Good"
+    "fair" -> "Fair"
+    else -> value.replace('_', ' ')
+} else when (value) {
+    "new" -> "बिल्कुल नया"
     "like_new" -> "लगभग नया"
     "good" -> "अच्छा"
     "fair" -> "ठीक-ठाक"
