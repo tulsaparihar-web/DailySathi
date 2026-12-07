@@ -90,13 +90,13 @@ jobs:
             if pg_get_function_result('public.find_nearby_neighborhood_listings(double precision,double precision,double precision,text)'::regprocedure) ilike '%contact_phone%' then
               raise exception 'Public nearby listing search must not expose seller phone numbers';
             end if;
-            if pg_get_constraintdef('public.neighborhood_listings_category_check'::regclass::oid) not ilike '%Groceries%' then
+            if not exists (select 1 from pg_constraint where conrelid = 'public.neighborhood_listings'::regclass and conname = 'neighborhood_listings_category_check' and pg_get_constraintdef(oid) ilike '%Groceries%') then
               raise exception 'Expanded goods categories are missing';
             end if;
-            if pg_get_constraintdef('public.neighborhood_listings_item_condition_check'::regclass::oid) not ilike '%new%' then
+            if not exists (select 1 from pg_constraint where conrelid = 'public.neighborhood_listings'::regclass and conname = 'neighborhood_listings_item_condition_check' and pg_get_constraintdef(oid) ilike '%new%') then
               raise exception 'Brand-new item condition is missing';
             end if;
-            if pg_get_constraintdef('public.service_providers_category_check'::regclass::oid) not ilike '%Mechanic%' then
+            if not exists (select 1 from pg_constraint where conrelid = 'public.service_providers'::regclass and conname = 'service_providers_category_check' and pg_get_constraintdef(oid) ilike '%Mechanic%') then
               raise exception 'Expanded local assistance categories are missing';
             end if;
           end
