@@ -40,6 +40,7 @@ Implemented in the current release-candidate branch:
 - Dedicated bilingual Buy · Sell and Repair discovery experience in the Services tab.
 - Location permission is requested only after the user taps Use location; search radius is constrained to 2, 3 or 5 km.
 - Nearby repair results show distance, community rating and the stored verification level; call and WhatsApp hand-off use explicit user taps.
+- Provider detail dialog displays indicative rate cards and community reviews, with authenticated review submission.
 - Resale browsing is read-only until phone OTP verification. Posting and seller-contact disclosure require a verified Supabase session.
 - Public nearby listing RPC returns neighbourhood, approximate distance and item details, but not the seller phone number. The phone is fetched through an authenticated contact RPC only after the user taps Contact.
 - Signed-in users can view their own listings and mark active listings reserved or sold.
