@@ -55,6 +55,7 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
     var section by remember { mutableStateOf("repair") }
     var radius by remember { mutableIntStateOf(3) }
     var category by remember { mutableStateOf("All") }
+    var exploreQuery by remember { mutableStateOf("") }
     var city by remember { mutableStateOf("") }
     var area by remember { mutableStateOf("") }
     var location by remember { mutableStateOf<Location?>(null) }
@@ -150,6 +151,21 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
         val current = location
         val selectedSection = section
         showMyListings = false
+        if (selectedSection == "explore") {
+            if (current == null) {
+                message = if (hindi) "आसपास खोजने के लिए पहले लोकेशन प्राप्त करें।" else "Get your location first to search nearby."
+                return
+            }
+            if (exploreQuery.isBlank()) {
+                message = if (hindi) "क्या खोजना चाहते हैं, लिखें या कोई श्रेणी चुनें।" else "Enter what you need or choose a category."
+                return
+            }
+            val search = exploreQuery.trim() + " near " + current.latitude + "," + current.longitude
+            val url = "https://www.google.com/maps/search/?api=1&query=" + Uri.encode(search)
+            runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+                .onFailure { message = if (hindi) "मैप्स नहीं खुल सके। कृपया फिर कोशिश करें।" else "Maps could not be opened. Please try again." }
+            return
+        }
         if (!api.isConfigured) {
             message = if (hindi) "ऑनलाइन मार्केटप्लेस जोड़ने के लिए Supabase सेटअप आवश्यक है।"
                 else "Supabase setup is required to connect the online marketplace."
@@ -195,15 +211,17 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
             else "Find local help or buy, sell and swap with your neighbours.",
             color = MarketplaceMuted, fontSize = 13.sp)
         Spacer(Modifier.height(14.dp))
-        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-            SegmentedButton(selected = section == "repair", onClick = { section = "repair"; category = "All" },
-                shape = SegmentedButtonDefaults.itemShape(0, 2)) {
-                Text(if (hindi) "मरम्मत सेवाएँ" else "Repair")
-            }
-            SegmentedButton(selected = section == "resale", onClick = { section = "resale"; category = "All" },
-                shape = SegmentedButtonDefaults.itemShape(1, 2)) {
-                Text(if (hindi) "खरीदें · बेचें" else "Buy · Sell")
-            }
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(selected = section == "explore", onClick = { section = "explore"; category = "All" },
+                label = { Text(if (hindi) "आसपास खोजें" else "Explore nearby") },
+                leadingIcon = { Icon(Icons.Default.Explore, contentDescription = null) })
+            FilterChip(selected = section == "repair", onClick = { section = "repair"; category = "All" },
+                label = { Text(if (hindi) "सेवाएँ और मरम्मत" else "Services & repair") },
+                leadingIcon = { Icon(Icons.Default.Handyman, contentDescription = null) })
+            FilterChip(selected = section == "resale", onClick = { section = "resale"; category = "All" },
+                label = { Text(if (hindi) "नया और पुराना सामान" else "New & pre-owned") },
+                leadingIcon = { Icon(Icons.Default.Storefront, contentDescription = null) })
         }
         Spacer(Modifier.height(12.dp))
         Surface(color = MarketplaceSurface, shape = RoundedCornerShape(18.dp), tonalElevation = 1.dp,
@@ -232,19 +250,43 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
                             label = { Text("$km km") }, modifier = Modifier.padding(end = 4.dp))
                     }
                 }
-                if (section == "repair") {
-                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                when (section) {
+                    "repair" -> Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         listOf("All", "Electrician", "Plumber", "Mason", "Carpenter", "Painter", "AC repair", "Appliance repair", "Mechanic", "Mobile repair", "Computer repair", "Cleaning service", "Pest control", "Gardener", "Tutor", "Cook", "Babysitter", "Elder care", "Delivery service", "Tailor", "Beauty & Salon", "Photographer", "Event services", "Other").forEach { value ->
                             FilterChip(selected = category == value, onClick = { category = value },
                                 label = { Text(categoryLabel(value, hindi)) })
                         }
                     }
-                } else {
-                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    "resale" -> Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         (listOf("All") + resaleCategories).forEach { value ->
                             FilterChip(selected = category == value, onClick = { category = value },
                                 label = { Text(if (value == "All") { if (hindi) "सभी" else "All" } else resaleCategoryLabel(value, hindi)) })
                         }
+                    }
+                    else -> {
+                        OutlinedTextField(value = exploreQuery, onValueChange = { exploreQuery = it.take(100) },
+                            modifier = Modifier.fillMaxWidth(), singleLine = true,
+                            label = { Text(if (hindi) "क्या चाहिए? दुकान, सामान, किराया, मदद..." else "What do you need? Shop, item, rental, help...") },
+                            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) })
+                        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            listOf("Grocery shop", "Pharmacy", "Hardware store", "Mobile shop", "Tool rental", "Mechanic", "Tutor", "House help", "Restaurant", "Pet care").forEach { value ->
+                                FilterChip(selected = exploreQuery == value, onClick = { exploreQuery = value },
+                                    label = { Text(if (hindi) when(value) {
+                                        "Grocery shop" -> "किराना"
+                                        "Pharmacy" -> "मेडिकल"
+                                        "Hardware store" -> "हार्डवेयर"
+                                        "Mobile shop" -> "मोबाइल दुकान"
+                                        "Tool rental" -> "औज़ार किराया"
+                                        "Mechanic" -> "मैकेनिक"
+                                        "Tutor" -> "ट्यूटर"
+                                        "House help" -> "घरेलू मदद"
+                                        "Restaurant" -> "रेस्टोरेंट"
+                                        else -> "पशु देखभाल"
+                                    } else value) })
+                            }
+                        }
+                        Text(if (hindi) "यह खोज आसपास के उपलब्ध मैप/व्यवसाय परिणामों में खुलेगी।" else "This opens nearby map and business results for your search.",
+                            color = MarketplaceMuted, fontSize = 11.sp)
                     }
                 }
                 Button(onClick = { loadNearby() }, enabled = !loading && !locationBusy,
