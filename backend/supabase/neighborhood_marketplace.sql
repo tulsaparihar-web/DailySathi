@@ -97,9 +97,9 @@ create table if not exists public.neighborhood_listings (
     seller_id uuid not null references auth.users(id) on delete cascade,
     title text not null check (char_length(trim(title)) between 3 and 100),
     description text not null default '' check (char_length(description) <= 1000),
-    category text not null check (category in ('Furniture','Kids items','Electronics','Books','Home & Kitchen','Clothing','Sports & Hobby','Other')),
+    category text not null check (category in ('Furniture','Kids items','Electronics','Mobile & Accessories','Home Appliances','Books & Stationery','Home & Kitchen','Clothing','Groceries','Sports & Hobby','Tools & Equipment','Vehicles & Parts','Other')),
     listing_type text not null check (listing_type in ('sale','swap','free')),
-    item_condition text not null check (item_condition in ('like_new','good','fair')),
+    item_condition text not null check (item_condition in ('new','like_new','good','fair')),
     price_inr numeric(10,2) not null default 0 check (price_inr >= 0),
     swap_preferences text not null default '' check (char_length(swap_preferences) <= 300),
     contact_phone text not null check (contact_phone ~ '^\\+?[0-9]{10,15}$'),
@@ -110,6 +110,21 @@ create table if not exists public.neighborhood_listings (
     updated_at timestamptz not null default now(),
     expires_at timestamptz not null default (now() + interval '60 days')
 );
+
+-- Keep existing installations compatible while expanding the accepted product catalogue.
+alter table public.neighborhood_listings
+    drop constraint if exists neighborhood_listings_category_check,
+    drop constraint if exists neighborhood_listings_item_condition_check;
+alter table public.neighborhood_listings
+    add constraint neighborhood_listings_category_check
+        check (category in (
+            'Furniture','Kids items','Electronics','Mobile & Accessories',
+            'Home Appliances','Books & Stationery','Home & Kitchen','Clothing',
+            'Groceries','Sports & Hobby','Tools & Equipment','Vehicles & Parts','Other'
+        )),
+    add constraint neighborhood_listings_item_condition_check
+        check (item_condition in ('new','like_new','good','fair'));
+
 create index if not exists neighborhood_listings_feed_idx
     on public.neighborhood_listings(status, category, created_at desc);
 create index if not exists neighborhood_listings_seller_idx
