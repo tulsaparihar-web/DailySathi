@@ -90,6 +90,15 @@ jobs:
             if pg_get_function_result('public.find_nearby_neighborhood_listings(double precision,double precision,double precision,text)'::regprocedure) ilike '%contact_phone%' then
               raise exception 'Public nearby listing search must not expose seller phone numbers';
             end if;
+            if pg_get_constraintdef('public.neighborhood_listings_category_check'::regclass::oid) not ilike '%Groceries%' then
+              raise exception 'Expanded goods categories are missing';
+            end if;
+            if pg_get_constraintdef('public.neighborhood_listings_item_condition_check'::regclass::oid) not ilike '%new%' then
+              raise exception 'Brand-new item condition is missing';
+            end if;
+            if pg_get_constraintdef('public.service_providers_category_check'::regclass::oid) not ilike '%Mechanic%' then
+              raise exception 'Expanded local assistance categories are missing';
+            end if;
           end
           $$;
           SQL
