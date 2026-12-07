@@ -64,6 +64,14 @@ data class ProviderCommunityReview(
     val createdAt: String
 )
 
+data class ProviderRateCard(
+    val serviceName: String,
+    val minRate: Double,
+    val maxRate: Double,
+    val rateUnit: String,
+    val notes: String
+)
+
 class MarketplaceApi {
     private val baseUrl = BuildConfig.SUPABASE_URL.trimEnd('/')
     private val apiKey = BuildConfig.SUPABASE_PUBLISHABLE_KEY
@@ -339,6 +347,24 @@ class MarketplaceApi {
             session.accessToken
         )
     }
+
+    suspend fun getProviderRates(providerId: String): List<ProviderRateCard> =
+        withContext(Dispatchers.IO) {
+            val rows = request(
+                "/rest/v1/service_provider_rates?select=service_name,min_rate,max_rate,rate_unit,notes&provider_id=eq.${encode(providerId)}&is_active=eq.true&order=service_name.asc&limit=50",
+                "GET"
+            ) as? JSONArray ?: JSONArray()
+            (0 until rows.length()).map { index ->
+                val item = rows.getJSONObject(index)
+                ProviderRateCard(
+                    serviceName = item.optString("service_name"),
+                    minRate = item.optDouble("min_rate", 0.0),
+                    maxRate = item.optDouble("max_rate", 0.0),
+                    rateUnit = item.optString("rate_unit", "per job"),
+                    notes = item.optString("notes")
+                )
+            }
+        }
 
     suspend fun getProviderReviews(providerId: String): List<ProviderCommunityReview> =
         withContext(Dispatchers.IO) {
