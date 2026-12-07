@@ -795,6 +795,21 @@ private fun LocalServicesScreen(hindi: Boolean, modifier: Modifier) {
         Triple("House cleaner / Helper", "घरेलू सहायक", Icons.Default.CleaningServices),
         Triple("AC repair", "AC रिपेयर", Icons.Default.AcUnit),
         Triple("Appliance repair", "उपकरण मरम्मत", Icons.Default.HomeRepairService),
+        Triple("Mechanic", "मैकेनिक", Icons.Default.Build),
+        Triple("Mobile repair", "मोबाइल मरम्मत", Icons.Default.HomeRepairService),
+        Triple("Computer repair", "कंप्यूटर मरम्मत", Icons.Default.HomeRepairService),
+        Triple("Cleaning service", "सफाई सेवा", Icons.Default.CleaningServices),
+        Triple("Pest control", "कीट नियंत्रण", Icons.Default.HomeRepairService),
+        Triple("Gardener", "माली", Icons.Default.Yard),
+        Triple("Tutor", "ट्यूटर", Icons.Default.School),
+        Triple("Cook", "रसोइया", Icons.Default.Restaurant),
+        Triple("Babysitter", "बच्चों की देखभाल", Icons.Default.FamilyRestroom),
+        Triple("Elder care", "बुज़ुर्गों की देखभाल", Icons.Default.Favorite),
+        Triple("Delivery service", "डिलीवरी सेवा", Icons.Default.LocalShipping),
+        Triple("Tailor", "दर्जी", Icons.Default.Checkroom),
+        Triple("Beauty & Salon", "ब्यूटी और सैलून", Icons.Default.ContentCut),
+        Triple("Photographer", "फ़ोटोग्राफ़र", Icons.Default.CameraAlt),
+        Triple("Event services", "कार्यक्रम सेवाएँ", Icons.Default.Event),
         Triple("Driver", "ड्राइवर", Icons.Default.DirectionsCar)
     ) }
     val filteredProviders = remember(providers, favoritesOnly, providerCategory, providerQuery) {
