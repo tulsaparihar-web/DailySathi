@@ -234,7 +234,7 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
                 }
                 if (section == "repair") {
                     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        listOf("All", "Electrician", "Plumber", "Mason", "Carpenter", "AC repair", "Driver").forEach { value ->
+                        listOf("All", "Electrician", "Plumber", "Mason", "Carpenter", "Painter", "AC repair", "Appliance repair", "Mechanic", "Mobile repair", "Computer repair", "Cleaning service", "Pest control", "Gardener", "Tutor", "Cook", "Babysitter", "Elder care", "Delivery service", "Tailor", "Beauty & Salon", "Photographer", "Event services", "Other").forEach { value ->
                             FilterChip(selected = category == value, onClick = { category = value },
                                 label = { Text(categoryLabel(value, hindi)) })
                         }
@@ -829,6 +829,22 @@ private fun categoryLabel(value: String, hindi: Boolean): String = if (!hindi) v
     "Carpenter" -> "बढ़ई"
     "AC repair" -> "AC मरम्मत"
     "Driver" -> "ड्राइवर"
+    "Mechanic" -> "मैकेनिक"
+    "Mobile repair" -> "मोबाइल मरम्मत"
+    "Computer repair" -> "कंप्यूटर मरम्मत"
+    "Cleaning service" -> "सफाई सेवा"
+    "Pest control" -> "कीट नियंत्रण"
+    "Gardener" -> "माली"
+    "Tutor" -> "ट्यूटर"
+    "Cook" -> "रसोइया"
+    "Babysitter" -> "बच्चों की देखभाल"
+    "Elder care" -> "बुज़ुर्गों की देखभाल"
+    "Delivery service" -> "डिलीवरी सेवा"
+    "Tailor" -> "दर्जी"
+    "Beauty & Salon" -> "ब्यूटी और सैलून"
+    "Photographer" -> "फ़ोटोग्राफ़र"
+    "Event services" -> "कार्यक्रम सेवाएँ"
+    "Other" -> "अन्य"
     else -> value
 }
 
@@ -924,8 +940,14 @@ private fun ProviderRegistrationDialog(
     hindi: Boolean, verifiedPhone: String, onDismiss: () -> Unit,
     onSubmit: (String, String, String, String, String, String) -> Unit
 ) {
-    val services = listOf("Electrician", "Plumber", "Mason", "Carpenter", "Painter",
-        "House cleaner / Helper", "AC repair", "Appliance repair", "Driver")
+    val services = listOf(
+        "Electrician", "Plumber", "Mason", "Carpenter", "Painter",
+        "House cleaner / Helper", "AC repair", "Appliance repair", "Driver",
+        "Mechanic", "Mobile repair", "Computer repair", "Cleaning service",
+        "Pest control", "Gardener", "Tutor", "Cook", "Babysitter", "Elder care",
+        "Delivery service", "Tailor", "Beauty & Salon", "Photographer",
+        "Event services", "Other"
+    )
     var business by remember { mutableStateOf("") }
     var category by remember { mutableStateOf(services.first()) }
     var contactName by remember { mutableStateOf("") }
