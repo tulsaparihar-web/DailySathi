@@ -388,7 +388,7 @@ class MarketplaceApi {
     ) = withContext(Dispatchers.IO) {
         require(rating in 1..5)
         request(
-            "/rest/v1/service_provider_reviews",
+            "/rest/v1/service_provider_reviews?on_conflict=provider_id,reviewer_id",
             "POST",
             JSONObject()
                 .put("provider_id", providerId)
