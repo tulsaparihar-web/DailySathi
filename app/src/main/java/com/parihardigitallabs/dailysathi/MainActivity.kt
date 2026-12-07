@@ -490,7 +490,7 @@ private fun HomeScreen(
             item {
                 Surface(shape = RoundedCornerShape(18.dp), color = Color.White, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(Icons.Default.EventAvailable, contentDescription = null,
+                        Icon(Icons.Default.HomeRepairServiceAvailable, contentDescription = null,
                             tint = DailyBlue, modifier = Modifier.size(34.dp))
                         Spacer(Modifier.height(8.dp))
                         Text(if (hindi) "अभी कोई रिमाइंडर नहीं" else "Nothing on your list yet",
@@ -683,7 +683,7 @@ private fun CalendarScreen(reminders: List<Reminder>, hindi: Boolean, modifier: 
             item {
                 Surface(color = Color.White, shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(Icons.Default.EventAvailable, contentDescription = null,
+                        Icon(Icons.Default.HomeRepairServiceAvailable, contentDescription = null,
                             tint = DailyBlue, modifier = Modifier.size(38.dp))
                         Text(if (hindi) "अभी कोई तारीख़ तय नहीं" else "No scheduled reminders yet",
                             fontWeight = FontWeight.SemiBold)
@@ -800,16 +800,16 @@ private fun LocalServicesScreen(hindi: Boolean, modifier: Modifier) {
         Triple("Computer repair", "कंप्यूटर मरम्मत", Icons.Default.HomeRepairService),
         Triple("Cleaning service", "सफाई सेवा", Icons.Default.CleaningServices),
         Triple("Pest control", "कीट नियंत्रण", Icons.Default.HomeRepairService),
-        Triple("Gardener", "माली", Icons.Default.Yard),
-        Triple("Tutor", "ट्यूटर", Icons.Default.School),
-        Triple("Cook", "रसोइया", Icons.Default.Restaurant),
-        Triple("Babysitter", "बच्चों की देखभाल", Icons.Default.FamilyRestroom),
-        Triple("Elder care", "बुज़ुर्गों की देखभाल", Icons.Default.Favorite),
-        Triple("Delivery service", "डिलीवरी सेवा", Icons.Default.LocalShipping),
-        Triple("Tailor", "दर्जी", Icons.Default.Checkroom),
-        Triple("Beauty & Salon", "ब्यूटी और सैलून", Icons.Default.ContentCut),
-        Triple("Photographer", "फ़ोटोग्राफ़र", Icons.Default.CameraAlt),
-        Triple("Event services", "कार्यक्रम सेवाएँ", Icons.Default.Event),
+        Triple("Gardener", "माली", Icons.Default.HomeRepairService),
+        Triple("Tutor", "ट्यूटर", Icons.Default.HomeRepairService),
+        Triple("Cook", "रसोइया", Icons.Default.HomeRepairService),
+        Triple("Babysitter", "बच्चों की देखभाल", Icons.Default.HomeRepairService),
+        Triple("Elder care", "बुज़ुर्गों की देखभाल", Icons.Default.HomeRepairService),
+        Triple("Delivery service", "डिलीवरी सेवा", Icons.Default.HomeRepairService),
+        Triple("Tailor", "दर्जी", Icons.Default.HomeRepairService),
+        Triple("Beauty & Salon", "ब्यूटी और सैलून", Icons.Default.HomeRepairService),
+        Triple("Photographer", "फ़ोटोग्राफ़र", Icons.Default.HomeRepairService),
+        Triple("Event services", "कार्यक्रम सेवाएँ", Icons.Default.HomeRepairService),
         Triple("Driver", "ड्राइवर", Icons.Default.DirectionsCar)
     ) }
     val filteredProviders = remember(providers, favoritesOnly, providerCategory, providerQuery) {
@@ -1552,7 +1552,7 @@ private fun SettingsScreen(
                 }
                 Divider(color = SoftBg)
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.Favorite, contentDescription = null, tint = Color(0xFFB45309))
+                    Icon(Icons.Default.HomeRepairService, contentDescription = null, tint = Color(0xFFB45309))
                     Spacer(Modifier.width(10.dp))
                     Column {
                         Text(if (hindi) "स्वैच्छिक दान" else "Voluntary donation", fontWeight = FontWeight.Medium)
