@@ -1,10 +1,16 @@
 # DailySathi Neighbourhood Marketplace
 
 ## Product decision
-DailySathi remains free for every user. The Neighbourhood Marketplace has two sections under the existing Services tab:
+Aas Paas (आस-पास) is a neighbourhood discovery and assistance platform, not only a second-hand marketplace. It remains free for users. The long-term experience brings nearby needs together:
 
-1. **Repair Near Me** — approved local technicians, indicative rate cards, community ratings and direct call/WhatsApp contact.
-2. **Buy · Sell · Swap** — neighbour-to-neighbour listings for used household goods, with local pickup arranged directly. No commission, shipping workflow or in-app payment.
+1. **Buy · Sell · Swap** — brand-new and pre-owned goods, free items and exchanges across household, electronics, mobile, grocery, books, tools, vehicle and other categories.
+2. **Services · Repairs** — electricians, plumbers, carpenters, masons, appliance/mobile/AC repair, mechanics, cleaning, installation and maintenance.
+3. **Nearby Shops** — grocery, pharmacy, stationery, hardware, clothing, electronics, furniture and other local businesses.
+4. **Help · Rentals** — household help, cooks, drivers, tutors, gardeners, equipment/tool rentals and community requests.
+
+The product should offer a unified nearby search over these types, with category, distance, price, condition, availability and rating filters where the data supports them. Community-posted listings and providers are moderated; external map/business discovery may supplement coverage but must be clearly identified as external data.
+
+Current implementation is the foundation, not the complete scope: repair-provider discovery and a community goods feed are connected; brand-new goods and broader product categories are being added now. Nearby shops, rentals and general assistance require their own structured records, posting flows, moderation rules and search integration before they can be advertised as in-app capabilities.
 
 ## Radius and privacy
 - Default search radius: 3 km. User may choose 2 km, 3 km or 5 km.
@@ -18,26 +24,31 @@ DailySathi remains free for every user. The Neighbourhood Marketplace has two se
 - A technician is not labelled verified just because a listing exists. Verification levels are unverified, phone_verified, document_verified, and admin_verified; only evidence-backed levels receive a badge.
 - Repair rates are indicative ranges with units (per job/hour/item), not guaranteed quotes.
 - Community reviews require an authenticated account and one review per user/provider.
-- Resale posts require phone-verified sign-in and start in pending moderation state.
+- Goods listings (new or pre-owned) require phone-verified sign-in and start in pending moderation state.
 - Add report listing, owner mark-as-reserved/sold, listing expiry and admin moderation before public launch.
 - Never show a seller's home coordinates. Show neighbourhood/area and approximate distance only.
 - Buyers and sellers arrange inspection and local pickup themselves. Warn users not to pay advance deposits to strangers.
 
 ## Backend foundation
-Apply neighborhood_marketplace.sql after schema.sql in Supabase SQL Editor. It is additive and preserves the existing local-services tables. It creates rate cards, reviews, private location tables, resale listings, reports and radius-limited RPCs. New resale listings are pending until an administrator approves them.
+Apply neighborhood_marketplace.sql after schema.sql in Supabase SQL Editor. It is additive and preserves the existing local-services tables. It creates rate cards, reviews, private location tables, goods listings, reports and radius-limited RPCs. New resale listings are pending until an administrator approves them.
 
 ## Android implementation sequence
 1. Add the two-section Services experience and location permission/radius selector.
 2. Connect nearby repair providers and rate/review detail screens.
-3. Add resale feed, listing detail, create/edit, photo upload, report and mark sold/reserved.
-4. Add phone OTP gating for write actions and retain read-only browsing.
-5. Test location denial, 2/3/5 km boundaries, coordinate privacy, moderation, review uniqueness, and Hindi/English.
+3. Expand goods feed for new/pre-owned items, expanded categories, listing detail, create/edit, photo upload, report and mark sold/reserved.
+4. Add structured nearby shop/business profiles and discovery, with clear source attribution and opening-hours freshness.
+5. Add rentals and local-help requests with availability, trust, moderation and safe-contact flows.
+6. Add phone OTP gating for write actions and retain read-only browsing.
+7. Test location denial, 2/3/5 km boundaries, coordinate privacy, moderation, review uniqueness, and Hindi/English.
 
 
-## Android implementation status — 13 November 2026
+## Android implementation status — 7 December 2026
 
 Implemented in the current release-candidate branch:
 - Dedicated bilingual Buy · Sell and Repair discovery experience in the Services tab.
+- Product listing flow now supports brand-new, like-new, good and fair conditions.
+- Product categories expanded to include mobile accessories, home appliances, books and stationery, groceries, tools and equipment, and vehicles and parts.
+- Aas Paas Services opens directly into the marketplace; category selector is horizontally scrollable.
 - Location permission is requested only after the user taps Use location; search radius is constrained to 2, 3 or 5 km.
 - Nearby repair results show distance, community rating and the stored verification level; call and WhatsApp hand-off use explicit user taps.
 - Provider detail dialog displays indicative rate cards and community reviews, with authenticated review submission.
