@@ -10,7 +10,7 @@ Aas Paas (आस-पास) is a neighbourhood discovery and assistance platform
 
 The product should offer a unified nearby search over these types, with category, distance, price, condition, availability and rating filters where the data supports them. Community-posted listings and providers are moderated; external map/business discovery may supplement coverage but must be clearly identified as external data.
 
-Current implementation is the foundation, not the complete scope: repair-provider discovery and a community goods feed are connected; brand-new goods and broader product categories are being added now. Nearby shops, rentals and general assistance require their own structured records, posting flows, moderation rules and search integration before they can be advertised as in-app capabilities.
+Current implementation is the foundation, not the complete scope: repair-provider discovery and a community goods feed are connected; brand-new goods and broader product categories are being added now. Explore Nearby currently hands off broad searches to Maps; it is not yet an in-app shop inventory or verified business directory. Nearby shops, rentals and general assistance still require their own structured records, posting flows, moderation rules and in-app search integration before they can be advertised as native Aas Paas listings.
 
 ## Radius and privacy
 - Default search radius: 3 km. User may choose 2 km, 3 km or 5 km.
@@ -48,6 +48,9 @@ Implemented in the current release-candidate branch:
 - Dedicated bilingual Buy · Sell and Repair discovery experience in the Services tab.
 - Product listing flow now supports brand-new, like-new, good and fair conditions.
 - Product categories expanded to include mobile accessories, home appliances, books and stationery, groceries, tools and equipment, and vehicles and parts.
+- Brand-new goods are supported alongside like-new, good and fair pre-owned items.
+- Explore Nearby provides a free-text search and common shortcuts (shops, pharmacies, hardware, rentals, tutors, household help and more), opening location-aware results in Maps.
+- Local assistance provider categories expanded to include mechanics, mobile/computer repair, cleaning, pest control, gardening, tutoring, cooking, care, delivery, tailoring, salon, photography and events.
 - Aas Paas Services opens directly into the marketplace; category selector is horizontally scrollable.
 - Location permission is requested only after the user taps Use location; search radius is constrained to 2, 3 or 5 km.
 - Nearby repair results show distance, community rating and the stored verification level; call and WhatsApp hand-off use explicit user taps.
