@@ -387,7 +387,7 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
                     }
                 }
             }
-        } else {
+        } else if (section == "resale") {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 Text(if (showMyListings) { if (hindi) "मेरी पोस्ट" else "My posts" } else { if (hindi) "आसपास की लिस्टिंग" else "Nearby listings" },
                     color = MarketplaceNavy, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
@@ -476,6 +476,22 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
                             }
                         }
                     }
+                }
+            }
+        } else {
+            Surface(color = MarketplaceSurface, shape = RoundedCornerShape(16.dp),
+                modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Icon(Icons.Default.Explore, contentDescription = null, tint = MarketplaceTeal,
+                        modifier = Modifier.size(30.dp))
+                    Text(if (hindi) "अपने आसपास ज़रूरत की चीज़ खोजें" else "Find what you need nearby",
+                        color = MarketplaceNavy, fontWeight = FontWeight.SemiBold)
+                    Text(if (hindi) "दुकानें, किराना, मेडिकल, हार्डवेयर, किराये के औज़ार, मैकेनिक, ट्यूटर, घरेलू मदद और बहुत कुछ खोजें।"
+                        else "Explore shops, groceries, pharmacies, hardware, tool rentals, mechanics, tutors, household help and more.",
+                        color = MarketplaceMuted, fontSize = 13.sp)
+                    Text(if (hindi) "परिणाम मैप्स में खुलेंगे; Aas Paas की अपनी सत्यापित दुकान और किराया डायरेक्टरी अगले चरण में जोड़ी जाएगी।"
+                        else "Results open in Maps. Aas Paas's own moderated shop and rental directory is a planned next step.",
+                        color = MarketplaceMuted, fontSize = 11.sp)
                 }
             }
         }
