@@ -64,6 +64,7 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
     var radius by remember { mutableIntStateOf(3) }
     var category by remember { mutableStateOf("All") }
     var availabilityFilter by remember { mutableStateOf("all") }
+    var showAvailabilityFilters by remember { mutableStateOf(false) }
     var exploreQuery by remember { mutableStateOf("") }
     var city by remember { mutableStateOf("") }
     var area by remember { mutableStateOf("") }
@@ -190,8 +191,8 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
             return
         }
         if (!api.isConfigured) {
-            message = if (hindi) "ऑनलाइन मार्केटप्लेस जोड़ने के लिए Supabase सेटअप आवश्यक है।"
-                else "Supabase setup is required to connect the online marketplace."
+            message = if (hindi) "आसपास की ऑनलाइन लिस्टिंग अभी उपलब्ध नहीं हैं। कृपया बाद में फिर कोशिश करें।"
+                else "Nearby online listings are not available yet. Please try again later."
             return
         }
         if (current == null) {
@@ -335,15 +336,26 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
                             color = MarketplaceMuted, fontSize = 11.sp)
                     }
                 }
-                if (section != "resale") {
-                    Row(Modifier.horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        listOf("all", "available_now", "available_today", "busy", "closed").forEach { value ->
-                            FilterChip(selected = availabilityFilter == value,
-                                onClick = { availabilityFilter = value },
-                                label = { Text(if (value == "all") {
-                                    if (hindi) "सभी उपलब्धता" else "Any availability"
-                                } else availabilityLabel(value, hindi)) })
+                if (section == "repair") {
+                    TextButton(onClick = { showAvailabilityFilters = !showAvailabilityFilters },
+                        contentPadding = PaddingValues(horizontal = 0.dp, vertical = 0.dp)) {
+                        Icon(Icons.Default.Tune, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(5.dp))
+                        Text(if (hindi) "उपलब्धता फ़िल्टर" else "Availability filters")
+                        Spacer(Modifier.width(4.dp))
+                        Icon(if (showAvailabilityFilters) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                            contentDescription = null, modifier = Modifier.size(16.dp))
+                    }
+                    if (showAvailabilityFilters) {
+                        Row(Modifier.horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            listOf("all", "available_now", "available_today", "busy", "closed").forEach { value ->
+                                FilterChip(selected = availabilityFilter == value,
+                                    onClick = { availabilityFilter = value },
+                                    label = { Text(if (value == "all") {
+                                        if (hindi) "सभी" else "Any"
+                                    } else availabilityLabel(value, hindi)) })
+                            }
                         }
                     }
                 }
@@ -525,8 +537,33 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
                     Text(if (hindi) "प्रदाता बनें" else "Register")
                 }
             }
+            val visibleProviders = repairProviders.filter { availabilityFilter == "all" || it.availabilityStatus == availabilityFilter }
             LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
-                items(repairProviders.filter { availabilityFilter == "all" || it.availabilityStatus == availabilityFilter }, key = { it.id }) { provider ->
+                if (visibleProviders.isEmpty() && !loading) {
+                    item {
+                        Surface(color = Color(0xFFF3F7F8), shape = RoundedCornerShape(16.dp),
+                            modifier = Modifier.fillMaxWidth()) {
+                            Column(Modifier.fillMaxWidth().padding(18.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                                Icon(Icons.Default.Handyman, contentDescription = null,
+                                    tint = MarketplaceTeal, modifier = Modifier.size(34.dp))
+                                Text(if (hindi) "अभी कोई सेवा प्रदाता नहीं मिला" else "No service providers found yet",
+                                    color = MarketplaceNavy, fontWeight = FontWeight.SemiBold)
+                                Text(if (hindi) "लोकेशन प्राप्त करके आसपास खोजें, या अपने व्यवसाय को सूचीबद्ध करें।"
+                                    else "Use your location to search nearby, or register your local service.",
+                                    color = MarketplaceMuted, fontSize = 12.sp)
+                                OutlinedButton(onClick = {
+                                    authPurpose = "provider"
+                                    if (session == null) showPhoneDialog = true
+                                    else if (location == null) { pendingProviderDialog = true; requestLocation() }
+                                    else showProviderDialog = true
+                                }) { Text(if (hindi) "सेवा प्रदाता बनें" else "Register as a provider") }
+                            }
+                        }
+                    }
+                }
+                items(visibleProviders, key = { it.id }) { provider ->
                     Surface(color = MarketplaceSurface, shape = RoundedCornerShape(16.dp), tonalElevation = 1.dp,
                         modifier = Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -598,8 +635,36 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
                     Text(if (hindi) "आसपास देखें" else "Browse")
                 }
             }
+            val visibleListings = if (showMyListings) myListings else listings
             LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
-                items(if (showMyListings) myListings else listings, key = { it.id }) { item ->
+                if (visibleListings.isEmpty() && !loading) {
+                    item {
+                        Surface(color = Color(0xFFF3F7F8), shape = RoundedCornerShape(16.dp),
+                            modifier = Modifier.fillMaxWidth()) {
+                            Column(Modifier.fillMaxWidth().padding(18.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                                Icon(Icons.Default.Storefront, contentDescription = null,
+                                    tint = MarketplaceTeal, modifier = Modifier.size(34.dp))
+                                Text(if (showMyListings) {
+                                    if (hindi) "आपकी पोस्ट अभी यहाँ नहीं हैं" else "You have no listings yet"
+                                } else {
+                                    if (hindi) "अभी कोई सामान सूचीबद्ध नहीं है" else "No nearby items listed yet"
+                                }, color = MarketplaceNavy, fontWeight = FontWeight.SemiBold)
+                                Text(if (showMyListings) {
+                                    if (hindi) "बिक्री के लिए कोई वस्तु पोस्ट करें।" else "Post an item when you are ready to sell."
+                                } else {
+                                    if (hindi) "लोकेशन प्राप्त करें और आसपास खोजें, या पहली वस्तु पोस्ट करें।"
+                                    else "Use your location to search nearby, or be the first to post an item."
+                                }, color = MarketplaceMuted, fontSize = 12.sp)
+                                if (!showMyListings) OutlinedButton(onClick = { loadNearby() }) {
+                                    Text(if (hindi) "फिर से खोजें" else "Search again")
+                                }
+                            }
+                        }
+                    }
+                }
+                items(visibleListings, key = { it.id }) { item ->
                     Surface(color = MarketplaceSurface, shape = RoundedCornerShape(16.dp), tonalElevation = 1.dp,
                         modifier = Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
