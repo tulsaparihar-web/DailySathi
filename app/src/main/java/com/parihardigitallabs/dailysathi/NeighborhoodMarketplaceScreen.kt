@@ -201,12 +201,10 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
                 val query = exploreQuery.trim()
                 if (selectedSection == "explore" && query.isNotBlank()) {
                     val providerMatches = repairProviders.filter {
-                        listOf(it.businessName, it.category, it.area, it.city, it.description)
-                            .any { value -> value.contains(query, ignoreCase = true) }
+                        matchesDiscoveryQuery(query, listOf(it.businessName, it.category, it.area, it.city, it.description))
                     }
                     val listingMatches = listings.filter {
-                        listOf(it.title, it.description, it.category, it.area, it.city, it.listingType)
-                            .any { value -> value.contains(query, ignoreCase = true) }
+                        matchesDiscoveryQuery(query, listOf(it.title, it.description, it.category, it.area, it.city, it.listingType))
                     }
                     if (providerMatches.isEmpty() && listingMatches.isEmpty()) {
                         message = if (hindi) "इस दायरे में इस खोज से मेल खाने वाले परिणाम नहीं मिले।"
