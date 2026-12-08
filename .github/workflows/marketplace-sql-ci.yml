@@ -99,6 +99,9 @@ jobs:
             if not exists (select 1 from pg_constraint where conrelid = 'public.service_providers'::regclass and conname = 'service_providers_category_check' and pg_get_constraintdef(oid) ilike '%Mechanic%') then
               raise exception 'Expanded local assistance categories are missing';
             end if;
+            if not exists (select 1 from pg_constraint where conrelid = 'public.service_providers'::regclass and conname = 'service_providers_category_check' and pg_get_constraintdef(oid) ilike '%Tool rental%' and pg_get_constraintdef(oid) ilike '%Pharmacy%') then
+              raise exception 'Local shop and rental categories are missing';
+            end if;
           end
           $$;
           SQL
