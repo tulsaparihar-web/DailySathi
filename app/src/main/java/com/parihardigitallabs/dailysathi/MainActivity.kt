@@ -30,6 +30,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalContext
@@ -68,16 +69,36 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun DailySathiTheme(content: @Composable () -> Unit) {
-    MaterialTheme(
-        colorScheme = lightColorScheme(
+    val dark = isSystemInDarkTheme()
+    val scheme = if (dark) {
+        darkColorScheme(
+            primary = Color(0xFF8DBBEB),
+            onPrimary = Color(0xFF08233A),
+            secondary = Color(0xFF72D2C5),
+            onSecondary = Color(0xFF003731),
+            background = Color(0xFF101820),
+            onBackground = Color(0xFFE5EDF3),
+            surface = Color(0xFF182630),
+            onSurface = Color(0xFFE5EDF3),
+            surfaceVariant = Color(0xFF263844),
+            onSurfaceVariant = Color(0xFFB9C9D4),
+            outline = Color(0xFF526775)
+        )
+    } else {
+        lightColorScheme(
             primary = DailyBlue,
             secondary = Teal,
             background = SoftBg,
             surface = Color.White,
             onPrimary = Color.White,
             onBackground = Slate,
-            onSurface = Slate
-        ),
+            onSurface = Slate,
+            surfaceVariant = Color(0xFFE8EEF3),
+            onSurfaceVariant = Slate
+        )
+    }
+    MaterialTheme(
+        colorScheme = scheme,
         shapes = Shapes(
             small = RoundedCornerShape(10.dp),
             medium = RoundedCornerShape(16.dp),
@@ -135,9 +156,9 @@ private fun DailySathiApp(database: DailySathiDatabase, openCalendarOnLaunch: Bo
     }
 
     Scaffold(
-        containerColor = Color(0xFFF7F8FA),
+        containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
-            NavigationBar(containerColor = Color.White, contentColor = Navy, tonalElevation = 6.dp) {
+            NavigationBar(containerColor = MaterialTheme.colorScheme.surface, contentColor = MaterialTheme.colorScheme.onSurface, tonalElevation = 6.dp) {
                 listOf(MainTab.HOME, MainTab.REPAIR, MainTab.MARKETPLACE, MainTab.MORE).forEach { item ->
                     val icon = when (item) {
                         MainTab.HOME -> Icons.Default.Home
@@ -151,10 +172,10 @@ private fun DailySathiApp(database: DailySathiDatabase, openCalendarOnLaunch: Bo
                         label = { Text(if (hindi) itemHindi(item) else item.label, fontSize = 11.sp,
                             fontWeight = if (tab == item) FontWeight.SemiBold else FontWeight.Medium) },
                         colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = DailyBlue, selectedTextColor = DailyBlue,
-                            indicatorColor = DailyBlue.copy(alpha = .12f),
-                            unselectedIconColor = Slate.copy(alpha = .68f),
-                            unselectedTextColor = Slate.copy(alpha = .68f)
+                            selectedIconColor = MaterialTheme.colorScheme.primary, selectedTextColor = MaterialTheme.colorScheme.primary,
+                            indicatorColor = MaterialTheme.colorScheme.primary.copy(alpha = .16f),
+                            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     )
                 }
