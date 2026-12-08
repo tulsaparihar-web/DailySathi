@@ -490,7 +490,7 @@ private fun HomeScreen(
             item {
                 Surface(shape = RoundedCornerShape(18.dp), color = Color.White, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(Icons.Default.HomeRepairServiceAvailable, contentDescription = null,
+                        Icon(Icons.Default.HomeRepairService, contentDescription = null,
                             tint = DailyBlue, modifier = Modifier.size(34.dp))
                         Spacer(Modifier.height(8.dp))
                         Text(if (hindi) "अभी कोई रिमाइंडर नहीं" else "Nothing on your list yet",
@@ -683,7 +683,7 @@ private fun CalendarScreen(reminders: List<Reminder>, hindi: Boolean, modifier: 
             item {
                 Surface(color = Color.White, shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(Icons.Default.HomeRepairServiceAvailable, contentDescription = null,
+                        Icon(Icons.Default.HomeRepairService, contentDescription = null,
                             tint = DailyBlue, modifier = Modifier.size(38.dp))
                         Text(if (hindi) "अभी कोई तारीख़ तय नहीं" else "No scheduled reminders yet",
                             fontWeight = FontWeight.SemiBold)
