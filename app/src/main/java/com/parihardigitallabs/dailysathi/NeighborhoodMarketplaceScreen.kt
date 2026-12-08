@@ -63,6 +63,7 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
     var section by remember { mutableStateOf("repair") }
     var radius by remember { mutableIntStateOf(3) }
     var category by remember { mutableStateOf("All") }
+    var availabilityFilter by remember { mutableStateOf("all") }
     var exploreQuery by remember { mutableStateOf("") }
     var city by remember { mutableStateOf("") }
     var area by remember { mutableStateOf("") }
@@ -310,6 +311,18 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
                             color = MarketplaceMuted, fontSize = 11.sp)
                     }
                 }
+                if (section != "resale") {
+                    Row(Modifier.horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        listOf("all", "available_now", "available_today", "busy", "closed").forEach { value ->
+                            FilterChip(selected = availabilityFilter == value,
+                                onClick = { availabilityFilter = value },
+                                label = { Text(if (value == "all") {
+                                    if (hindi) "सभी उपलब्धता" else "Any availability"
+                                } else availabilityLabel(value, hindi)) })
+                        }
+                    }
+                }
                 Button(onClick = { loadNearby() }, enabled = !loading && !locationBusy,
                     modifier = Modifier.fillMaxWidth()) {
                     Icon(Icons.Default.Search, contentDescription = null)
@@ -350,7 +363,10 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
         if (section == "explore") {
             val query = exploreQuery.trim()
             val matchingProviders = repairProviders.filter { provider ->
-                query.isBlank() || matchesDiscoveryQuery(query, listOf(provider.businessName, provider.category, provider.area, provider.city, provider.description))
+                (query.isBlank() || matchesDiscoveryQuery(query, listOf(
+                    provider.businessName, provider.category, provider.area, provider.city,
+                    provider.description, provider.rentalTerms, provider.openingHours
+                ))) && (availabilityFilter == "all" || provider.availabilityStatus == availabilityFilter)
             }
             val matchingListings = listings.filter { item ->
                 query.isBlank() || matchesDiscoveryQuery(query, listOf(item.title, item.description, item.category, item.area, item.city, item.listingType))
@@ -472,7 +488,7 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
                 }
             }
             LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
-                items(repairProviders, key = { it.id }) { provider ->
+                items(repairProviders.filter { availabilityFilter == "all" || it.availabilityStatus == availabilityFilter }, key = { it.id }) { provider ->
                     Surface(color = MarketplaceSurface, shape = RoundedCornerShape(16.dp), tonalElevation = 1.dp,
                         modifier = Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
