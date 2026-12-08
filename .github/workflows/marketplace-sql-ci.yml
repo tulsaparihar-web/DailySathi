@@ -102,6 +102,18 @@ jobs:
             if not exists (select 1 from pg_constraint where conrelid = 'public.service_providers'::regclass and conname = 'service_providers_category_check' and pg_get_constraintdef(oid) ilike '%Tool rental%' and pg_get_constraintdef(oid) ilike '%Pharmacy%') then
               raise exception 'Local shop and rental categories are missing';
             end if;
+            if not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'service_providers' and column_name = 'availability_status') then
+              raise exception 'Provider availability status is missing';
+            end if;
+            if not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'service_providers' and column_name = 'opening_hours') then
+              raise exception 'Provider opening hours are missing';
+            end if;
+            if not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'service_providers' and column_name = 'rental_terms') then
+              raise exception 'Rental terms field is missing';
+            end if;
+            if pg_get_function_result('public.find_nearby_service_providers(double precision,double precision,double precision,text)'::regprocedure) not ilike '%availability_status%' then
+              raise exception 'Nearby provider search does not expose availability';
+            end if;
           end
           $$;
           SQL
