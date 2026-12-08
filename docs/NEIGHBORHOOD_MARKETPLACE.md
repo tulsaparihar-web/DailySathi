@@ -59,13 +59,13 @@ Implemented in the current release-candidate branch:
 - Resale browsing is read-only until phone OTP verification. Posting and seller-contact disclosure require a verified Supabase session.
 - Public nearby listing RPC returns neighbourhood, approximate distance and item details, but not the seller phone number. The phone is fetched through an authenticated contact RPC only after the user taps Contact.
 - Signed-in users can view their own listings and mark active listings reserved or sold.
-- Users can report listings with a reason and optional details.
+- Users can report goods listings and local service/shop/rental providers with a reason and optional details; provider reports are private to moderators and duplicate reports from the same account are blocked.
 - PostgreSQL CI applies the additive migration and checks RLS, RPC presence and that the public listing function does not return the seller contact_phone field.
 
 Configuration and release gates still required:
 - Add the Supabase project URL and publishable key to the local build configuration / GitHub secrets and enable phone OTP with an approved SMS provider.
 - Apply schema.sql first and then neighborhood_marketplace.sql to the target Supabase project.
-- Configure and test administrator moderation for pending service-provider and resale listings.
+- Configure and test administrator moderation for pending service-provider and resale listings, including provider reports.
 - Add multi-photo upload and listing edit/delete; shop/provider profile basics, availability, opening hours, rental terms, rate-card and review detail are now present in the native profile experience.
 - Configure Supabase Storage policies and a moderation-aware photo upload flow before enabling public provider/listing images.
 - Verify permission denial, location accuracy, OTP delivery, moderation, report handling and call/WhatsApp flows on physical Android devices.
