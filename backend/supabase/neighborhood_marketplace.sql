@@ -63,6 +63,23 @@ create policy "Public can view rates of approved providers"
         where p.id = provider_id and p.status = 'approved'
     ));
 
+create table if not exists public.service_provider_reports (
+    id uuid primary key default gen_random_uuid(),
+    provider_id uuid not null references public.service_providers(id) on delete cascade,
+    reporter_id uuid not null references auth.users(id) on delete cascade,
+    reason text not null check (reason in ('spam','fraud','unsafe','misleading','other')),
+    details text not null default '' check (char_length(details) <= 500),
+    created_at timestamptz not null default now(),
+    unique(provider_id, reporter_id)
+);
+create index if not exists service_provider_reports_created_idx
+    on public.service_provider_reports(created_at desc);
+alter table public.service_provider_reports enable row level security;
+drop policy if exists "Signed-in users can report service providers" on public.service_provider_reports;
+create policy "Signed-in users can report service providers"
+    on public.service_provider_reports for insert to authenticated
+    with check (reporter_id = auth.uid());
+
 create table if not exists public.service_provider_reviews (
     id uuid primary key default gen_random_uuid(),
     provider_id uuid not null references public.service_providers(id) on delete cascade,
