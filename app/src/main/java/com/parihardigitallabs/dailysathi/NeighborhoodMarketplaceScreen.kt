@@ -56,6 +56,7 @@ private fun matchesDiscoveryQuery(query: String, fields: List<String>): Boolean 
 }
 
 @Composable
+@OptIn(ExperimentalMaterial3Api::class)
 internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = Modifier, initialSection: String = "repair") {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
