@@ -65,6 +65,7 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
     var category by remember { mutableStateOf("All") }
     var availabilityFilter by remember { mutableStateOf("all") }
     var showAvailabilityFilters by remember { mutableStateOf(false) }
+    var showCategorySheet by remember { mutableStateOf(false) }
     var exploreQuery by remember { mutableStateOf("") }
     var city by remember { mutableStateOf("") }
     var area by remember { mutableStateOf("") }
@@ -251,6 +252,37 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
         }
     }
 
+    if (showCategorySheet) {
+        val options = if (section == "repair") {
+            listOf("All", "Electrician", "Plumber", "Mason", "Carpenter", "Painter", "AC repair",
+                "Appliance repair", "Mechanic", "Mobile repair", "Computer repair", "Cleaning service",
+                "Pest control", "Gardener", "Tutor", "Cook", "Babysitter", "Elder care",
+                "Delivery service", "Tailor", "Beauty & Salon", "Photographer", "Event services",
+                "Local shop", "Grocery shop", "Pharmacy", "Hardware store", "Mobile shop",
+                "Restaurant", "Tool rental", "Equipment rental", "Vehicle rental", "Other")
+        } else listOf("All") + resaleCategories
+        ModalBottomSheet(onDismissRequest = { showCategorySheet = false }) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 28.dp)) {
+                Text(if (hindi) "श्रेणी चुनें" else "Choose a category",
+                    style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
+                Spacer(Modifier.height(12.dp))
+                options.chunked(2).forEach { pair ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        pair.forEach { option ->
+                            val label = if (option == "All") {
+                                if (hindi) "सभी" else "All"
+                            } else if (section == "repair") categoryLabel(option, hindi) else resaleCategoryLabel(option, hindi)
+                            FilterChip(selected = category == option,
+                                onClick = { category = option; showCategorySheet = false },
+                                label = { Text(label) }, modifier = Modifier.weight(1f))
+                        }
+                        if (pair.size == 1) Spacer(Modifier.weight(1f))
+                    }
+                }
+            }
+        }
+    }
+
     Column(modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 14.dp)) {
         Text(when (section) {
             "repair" -> if (hindi) "मरम्मत और स्थानीय सेवाएँ" else "Repair & local services"
@@ -293,19 +325,22 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
                             label = { Text("$km km") }, modifier = Modifier.padding(end = 4.dp))
                     }
                 }
-                when (section) {
-                    "repair" -> Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        listOf("All", "Electrician", "Plumber", "Mason", "Carpenter", "Painter", "AC repair", "Appliance repair", "Mechanic", "Mobile repair", "Computer repair", "Cleaning service", "Pest control", "Gardener", "Tutor", "Cook", "Babysitter", "Elder care", "Delivery service", "Tailor", "Beauty & Salon", "Photographer", "Event services", "Local shop", "Grocery shop", "Pharmacy", "Hardware store", "Mobile shop", "Restaurant", "Tool rental", "Equipment rental", "Vehicle rental", "Other").forEach { value ->
-                            FilterChip(selected = category == value, onClick = { category = value },
-                                label = { Text(categoryLabel(value, hindi)) })
+                if (section == "repair" || section == "resale") {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(if (hindi) "श्रेणी" else "Category", color = MarketplaceMuted, fontSize = 11.sp)
+                            Text(if (category == "All") {
+                                if (hindi) "सभी श्रेणियाँ" else "All categories"
+                            } else if (section == "repair") categoryLabel(category, hindi) else resaleCategoryLabel(category, hindi),
+                                color = MarketplaceNavy, fontWeight = FontWeight.SemiBold)
+                        }
+                        OutlinedButton(onClick = { showCategorySheet = true }) {
+                            Icon(Icons.Default.Tune, contentDescription = null)
+                            Spacer(Modifier.width(5.dp))
+                            Text(if (hindi) "बदलें" else "Change")
                         }
                     }
-                    "resale" -> Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        (listOf("All") + resaleCategories).forEach { value ->
-                            FilterChip(selected = category == value, onClick = { category = value },
-                                label = { Text(if (value == "All") { if (hindi) "सभी" else "All" } else resaleCategoryLabel(value, hindi)) })
-                        }
-                    }
+                }
                     else -> {
                         OutlinedTextField(value = exploreQuery, onValueChange = { exploreQuery = it.take(100) },
                             modifier = Modifier.fillMaxWidth(), singleLine = true,
