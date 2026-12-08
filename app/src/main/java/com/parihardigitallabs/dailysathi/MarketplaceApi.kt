@@ -39,6 +39,9 @@ data class NearbyRepairProvider(
     val verificationLevel: String,
     val averageRating: Double,
     val reviewCount: Int,
+    val availabilityStatus: String,
+    val openingHours: String,
+    val rentalTerms: String,
     val distanceKm: Double
 )
 
@@ -175,7 +178,10 @@ class MarketplaceApi {
         area: String,
         description: String,
         latitude: Double,
-        longitude: Double
+        longitude: Double,
+        availabilityStatus: String = "unknown",
+        openingHours: String = "",
+        rentalTerms: String = ""
     ): String = withContext(Dispatchers.IO) {
         val body = JSONObject()
             .put("owner_id", session.userId)
@@ -186,6 +192,9 @@ class MarketplaceApi {
             .put("city", city.trim())
             .put("area", area.trim())
             .put("description", description.trim())
+            .put("availability_status", availabilityStatus)
+            .put("opening_hours", openingHours.trim())
+            .put("rental_terms", rentalTerms.trim())
             .put("status", "pending")
         val response = request(
             "/rest/v1/service_providers",
@@ -239,6 +248,9 @@ class MarketplaceApi {
                 verificationLevel = item.optString("verification_level", "unverified"),
                 averageRating = item.optDouble("average_rating", 0.0),
                 reviewCount = item.optInt("review_count", 0),
+                availabilityStatus = item.optString("availability_status", "unknown"),
+                openingHours = item.optString("opening_hours"),
+                rentalTerms = item.optString("rental_terms"),
                 distanceKm = item.optDouble("distance_km", 0.0)
             )
         }
