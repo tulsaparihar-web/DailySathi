@@ -23,7 +23,13 @@ alter table public.service_providers
     add column if not exists average_rating numeric(3,2) not null default 0
         check (average_rating between 0 and 5),
     add column if not exists review_count integer not null default 0
-        check (review_count >= 0);
+        check (review_count >= 0),
+    add column if not exists availability_status text not null default 'unknown'
+        check (availability_status in ('unknown','available_now','available_today','busy','closed')),
+    add column if not exists opening_hours text not null default ''
+        check (char_length(opening_hours) <= 200),
+    add column if not exists rental_terms text not null default ''
+        check (char_length(rental_terms) <= 500);
 
 create table if not exists public.neighborhood_service_locations (
     provider_id uuid primary key references public.service_providers(id) on delete cascade,
@@ -180,6 +186,8 @@ create policy "Signed-in users can report listings"
     on public.neighborhood_listing_reports for insert to authenticated
     with check (reporter_id = auth.uid());
 
+drop function if exists public.find_nearby_service_providers(double precision,double precision,double precision,text);
+
 create or replace function public.find_nearby_service_providers(
     p_latitude double precision, p_longitude double precision,
     p_radius_km double precision default 3, p_category text default null
@@ -187,12 +195,14 @@ create or replace function public.find_nearby_service_providers(
 returns table (
     id uuid, business_name text, category text, contact_name text, phone text,
     city text, area text, description text, verification_level text,
-    average_rating numeric, review_count integer, distance_km double precision
+    average_rating numeric, review_count integer, availability_status text,
+    opening_hours text, rental_terms text, distance_km double precision
 )
-language sql stable security definer set search_path = public as $$
+language sql stable security definer set search_path = public as $
     select p.id, p.business_name, p.category, p.contact_name, p.phone,
            p.city, p.area, coalesce(p.description,''), p.verification_level,
-           p.average_rating, p.review_count,
+           p.average_rating, p.review_count, p.availability_status,
+           p.opening_hours, p.rental_terms,
            6371 * 2 * asin(sqrt(
              power(sin(radians(l.latitude - p_latitude) / 2), 2) +
              cos(radians(p_latitude)) * cos(radians(l.latitude)) *
