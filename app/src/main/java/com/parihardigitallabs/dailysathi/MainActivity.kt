@@ -347,12 +347,12 @@ private fun HomeScreen(
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(11.dp)) {
-                    Surface(shape = RoundedCornerShape(16.dp), color = Color(0xFFEAF2FC)) {
+                    Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.primaryContainer) {
                         Icon(Icons.Default.HomeWork, null, tint = DailyBlue, modifier = Modifier.padding(11.dp).size(26.dp))
                     }
                     Column {
-                        Text("आस-पास", color = Navy, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
-                        Text("AAS PAAS  ·  PARIHAR DIGITAL LABS", color = Slate.copy(alpha = .62f),
+                        Text("आस-पास", color = MaterialTheme.colorScheme.onSurface, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("AAS PAAS  ·  PARIHAR DIGITAL LABS", color = MaterialTheme.colorScheme.onSurfaceVariant,
                             fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = .7.sp)
                     }
                 }
@@ -363,13 +363,13 @@ private fun HomeScreen(
             }
         }
         item {
-            Surface(shape = RoundedCornerShape(26.dp), color = Navy, modifier = Modifier.fillMaxWidth()) {
+            Surface(shape = RoundedCornerShape(26.dp), color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.background(Brush.linearGradient(listOf(Color(0xFF123B68), Color(0xFF176B78))))
                     .padding(22.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                     Text(if (hindi) "आपके मोहल्ले में आपका स्वागत है" else "Welcome to your neighbourhood",
                         color = Color.White.copy(alpha = .82f), fontSize = 13.sp, fontWeight = FontWeight.Medium)
                     Text(if (hindi) "हर ज़रूरत का\nसही समाधान, पास में।" else "Your neighbourhood.\nEverything closer.",
-                        color = Color.White, fontSize = 27.sp, lineHeight = 33.sp, fontWeight = FontWeight.Bold)
+                        color = MaterialTheme.colorScheme.surface, fontSize = 27.sp, lineHeight = 33.sp, fontWeight = FontWeight.Bold)
                     Text(if (hindi) "मरम्मत सेवाएँ खोजें और आसपास के सामान को खरीदें या बेचें।"
                         else "Find local repair help and discover pre-owned goods around you.",
                         color = Color.White.copy(alpha = .84f), fontSize = 13.sp, lineHeight = 19.sp)
@@ -386,7 +386,7 @@ private fun HomeScreen(
                     modifier = Modifier.fillMaxWidth(), shadowElevation = 1.dp) {
                     Row(Modifier.padding(17.dp), verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                        Surface(shape = RoundedCornerShape(17.dp), color = Color(0xFFE8F4F0)) {
+                        Surface(shape = RoundedCornerShape(17.dp), color = MaterialTheme.colorScheme.secondaryContainer) {
                             Icon(Icons.Default.Handyman, null, tint = Teal, modifier = Modifier.padding(15.dp).size(29.dp))
                         }
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -394,7 +394,7 @@ private fun HomeScreen(
                                 color = Navy, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                             Text(if (hindi) "इलेक्ट्रीशियन, प्लंबर, मिस्त्री और अन्य"
                                 else "Electricians, plumbers, mechanics and more",
-                                color = Slate.copy(alpha = .7f), fontSize = 12.sp, lineHeight = 17.sp)
+                                color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, lineHeight = 17.sp)
                         }
                         Icon(Icons.Default.ArrowForward, null, tint = Teal)
                     }
@@ -403,7 +403,7 @@ private fun HomeScreen(
                     modifier = Modifier.fillMaxWidth(), shadowElevation = 1.dp) {
                     Row(Modifier.padding(17.dp), verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                        Surface(shape = RoundedCornerShape(17.dp), color = Color(0xFFFFF1E5)) {
+                        Surface(shape = RoundedCornerShape(17.dp), color = MaterialTheme.colorScheme.tertiaryContainer) {
                             Icon(Icons.Default.Storefront, null, tint = Color(0xFFE87924),
                                 modifier = Modifier.padding(15.dp).size(29.dp))
                         }
@@ -412,7 +412,7 @@ private fun HomeScreen(
                                 color = Navy, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                             Text(if (hindi) "पुराना सामान खरीदें और बेचें"
                                 else "Buy and sell pre-owned items nearby",
-                                color = Slate.copy(alpha = .7f), fontSize = 12.sp, lineHeight = 17.sp)
+                                color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, lineHeight = 17.sp)
                         }
                         Icon(Icons.Default.ArrowForward, null, tint = Color(0xFFE87924))
                     }
@@ -420,7 +420,7 @@ private fun HomeScreen(
             }
         }
         item {
-            Surface(shape = RoundedCornerShape(18.dp), color = Color(0xFFEFF4F8), modifier = Modifier.fillMaxWidth()) {
+            Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.fillMaxWidth()) {
                 Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Icon(Icons.Default.VerifiedUser, null, tint = DailyBlue, modifier = Modifier.size(24.dp))
@@ -429,7 +429,7 @@ private fun HomeScreen(
                             color = Navy, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
                         Text(if (hindi) "सीधे स्थानीय लोगों से जुड़ें। जानकारी साझा करने से पहले जाँचें।"
                             else "Connect with nearby people. Check details before making arrangements.",
-                            color = Slate.copy(alpha = .72f), fontSize = 11.sp, lineHeight = 16.sp)
+                            color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, lineHeight = 16.sp)
                     }
                 }
             }
@@ -437,7 +437,7 @@ private fun HomeScreen(
         item {
             Text(if (hindi) "आपके मोहल्ले की हर ज़रूरत, बस पास में।"
                 else "Everything your neighbourhood needs, close by.",
-                color = Slate.copy(alpha = .5f), fontSize = 11.sp)
+                color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
         }
     }
 }
