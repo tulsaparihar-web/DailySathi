@@ -412,6 +412,23 @@ class MarketplaceApi {
         )
     }
 
+    suspend fun reportServiceProvider(
+        session: MarketplaceSession, providerId: String, reason: String, details: String = ""
+    ) = withContext(Dispatchers.IO) {
+        require(reason in setOf("spam", "fraud", "unsafe", "misleading", "other"))
+        request(
+            "/rest/v1/service_provider_reports",
+            "POST",
+            JSONObject()
+                .put("provider_id", providerId)
+                .put("reporter_id", session.userId)
+                .put("reason", reason)
+                .put("details", details.take(500)),
+            session.accessToken,
+            prefer = "return=minimal"
+        )
+    }
+
     suspend fun reportNeighborhoodListing(
         session: MarketplaceSession, listingId: String, reason: String, details: String = ""
     ) = withContext(Dispatchers.IO) {
