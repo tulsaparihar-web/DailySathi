@@ -202,7 +202,10 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
                 val query = exploreQuery.trim()
                 if (selectedSection == "explore" && query.isNotBlank()) {
                     val providerMatches = repairProviders.filter {
-                        matchesDiscoveryQuery(query, listOf(it.businessName, it.category, it.area, it.city, it.description))
+                        matchesDiscoveryQuery(query, listOf(
+                            it.businessName, it.category, it.area, it.city, it.description,
+                            it.availabilityStatus, it.openingHours, it.rentalTerms
+                        ))
                     }
                     val listingMatches = listings.filter {
                         matchesDiscoveryQuery(query, listOf(it.title, it.description, it.category, it.area, it.city, it.listingType))
