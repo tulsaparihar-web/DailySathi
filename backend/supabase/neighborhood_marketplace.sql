@@ -198,7 +198,7 @@ returns table (
     average_rating numeric, review_count integer, availability_status text,
     opening_hours text, rental_terms text, distance_km double precision
 )
-language sql stable security definer set search_path = public as $
+language sql stable security definer set search_path = public as $$
     select p.id, p.business_name, p.category, p.contact_name, p.phone,
            p.city, p.area, coalesce(p.description,''), p.verification_level,
            p.average_rating, p.review_count, p.availability_status,
