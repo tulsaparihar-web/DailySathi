@@ -36,21 +36,21 @@ Apply neighborhood_marketplace.sql after schema.sql in Supabase SQL Editor. It i
 1. Add the two-section Services experience and location permission/radius selector.
 2. Connect nearby repair providers and rate/review detail screens.
 3. Expand goods feed for new/pre-owned items, expanded categories, listing detail, create/edit, photo upload, report and mark sold/reserved.
-4. Add structured nearby shop/business profiles and discovery, with clear source attribution and opening-hours freshness.
-5. Add rentals and local-help requests with availability, trust, moderation and safe-contact flows.
+4. Expand shop profiles with opening hours, availability, photos and richer business details.
+5. Add rental terms, availability calendars and local-help requests with trust, moderation and safe-contact flows.
 6. Add phone OTP gating for write actions and retain read-only browsing.
 7. Test location denial, 2/3/5 km boundaries, coordinate privacy, moderation, review uniqueness, and Hindi/English.
 
 
-## Android implementation status — 7 December 2026
+## Android implementation status — 8 December 2026
 
 Implemented in the current release-candidate branch:
 - Dedicated bilingual Buy · Sell and Repair discovery experience in the Services tab.
 - Product listing flow now supports brand-new, like-new, good and fair conditions.
 - Product categories expanded to include mobile accessories, home appliances, books and stationery, groceries, tools and equipment, and vehicles and parts.
 - Brand-new goods are supported alongside like-new, good and fair pre-owned items.
-- Explore Nearby provides a free-text search and common shortcuts (shops, pharmacies, hardware, rentals, tutors, household help and more), opening location-aware results in Maps.
-- Local assistance provider categories expanded to include mechanics, mobile/computer repair, cleaning, pest control, gardening, tutoring, cooking, care, delivery, tailoring, salon, photography and events.
+- Explore Nearby now searches natively in Aas Paas across approved local providers and active goods listings, using free-text intent and shortcuts for shops, pharmacies, hardware, tool/equipment/vehicle rentals, tutors and household help. No Google Maps hand-off is used for this flow.
+- Local provider categories include repair and assistance plus local shops, grocery shops, pharmacies, hardware/mobile shops, restaurants and tool/equipment/vehicle rentals.
 - Aas Paas Services opens directly into the marketplace; category selector is horizontally scrollable.
 - Location permission is requested only after the user taps Use location; search radius is constrained to 2, 3 or 5 km.
 - Nearby repair results show distance, community rating and the stored verification level; call and WhatsApp hand-off use explicit user taps.
