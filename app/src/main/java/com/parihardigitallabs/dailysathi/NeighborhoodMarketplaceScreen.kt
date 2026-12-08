@@ -88,6 +88,9 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
     var contactBusyId by remember { mutableStateOf<String?>(null) }
     var pendingContactId by remember { mutableStateOf<String?>(null) }
     var reportTarget by remember { mutableStateOf<NeighborhoodListing?>(null) }
+    var providerReportTarget by remember { mutableStateOf<NearbyRepairProvider?>(null) }
+    var providerReportReason by remember { mutableStateOf("other") }
+    var providerReportDetails by remember { mutableStateOf("") }
     var reportReason by remember { mutableStateOf("other") }
     var reportDetails by remember { mutableStateOf("") }
     var selectedProvider by remember { mutableStateOf<NearbyRepairProvider?>(null) }
@@ -97,6 +100,17 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
     var providerDetailsBusy by remember { mutableStateOf(false) }
     var reviewRating by remember { mutableIntStateOf(5) }
     var reviewDraft by remember { mutableStateOf("") }
+
+    fun startProviderReport(provider: NearbyRepairProvider) {
+        if (session == null) {
+            authPurpose = "report_provider"
+            message = if (hindi) "स्थानीय प्रदाता की रिपोर्ट करने के लिए मोबाइल OTP से साइन इन करें।"
+                else "Sign in with phone OTP to report a local provider."
+            showPhoneDialog = true
+        } else {
+            providerReportTarget = provider
+        }
+    }
 
     fun loadProviderDetails(provider: NearbyRepairProvider) {
         selectedProvider = provider
@@ -405,9 +419,17 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
                             if (provider.rentalTerms.isNotBlank()) Text(
                                 (if (hindi) "किराये की शर्तें: " else "Rental terms: ") + provider.rentalTerms,
                                 color = MarketplaceMuted, fontSize = 11.sp)
-                            TextButton(onClick = { loadProviderDetails(provider) },
-                                contentPadding = PaddingValues(horizontal = 0.dp, vertical = 2.dp)) {
-                                Text(if (hindi) "प्रोफ़ाइल, दरें और समीक्षाएँ" else "Profile, rates & reviews")
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                TextButton(onClick = { loadProviderDetails(provider) },
+                                    contentPadding = PaddingValues(horizontal = 0.dp, vertical = 2.dp)) {
+                                    Text(if (hindi) "प्रोफ़ाइल और समीक्षाएँ" else "Profile & reviews")
+                                }
+                                TextButton(onClick = { startProviderReport(provider) },
+                                    contentPadding = PaddingValues(horizontal = 0.dp, vertical = 2.dp)) {
+                                    Icon(Icons.Default.Flag, contentDescription = null, modifier = Modifier.size(15.dp))
+                                    Spacer(Modifier.width(4.dp))
+                                    Text(if (hindi) "रिपोर्ट" else "Report")
+                                }
                             }
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 OutlinedButton(onClick = { context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + provider.phone))) },
@@ -516,13 +538,21 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
                             if (provider.rentalTerms.isNotBlank()) Text(
                                 (if (hindi) "किराये की शर्तें: " else "Rental terms: ") + provider.rentalTerms,
                                 color = MarketplaceMuted, fontSize = 11.sp)
-                            TextButton(
-                                onClick = { loadProviderDetails(provider) },
-                                contentPadding = PaddingValues(horizontal = 0.dp, vertical = 2.dp)
-                            ) {
-                                Icon(Icons.Default.Star, contentDescription = null, modifier = Modifier.size(16.dp))
-                                Spacer(Modifier.width(5.dp))
-                                Text(if (hindi) "रेट कार्ड और समीक्षाएँ" else "Rates & reviews")
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                TextButton(
+                                    onClick = { loadProviderDetails(provider) },
+                                    contentPadding = PaddingValues(horizontal = 0.dp, vertical = 2.dp)
+                                ) {
+                                    Icon(Icons.Default.Star, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Spacer(Modifier.width(5.dp))
+                                    Text(if (hindi) "दरें और समीक्षाएँ" else "Rates & reviews")
+                                }
+                                TextButton(onClick = { startProviderReport(provider) },
+                                    contentPadding = PaddingValues(horizontal = 0.dp, vertical = 2.dp)) {
+                                    Icon(Icons.Default.Flag, contentDescription = null, modifier = Modifier.size(15.dp))
+                                    Spacer(Modifier.width(4.dp))
+                                    Text(if (hindi) "रिपोर्ट" else "Report")
+                                }
                             }
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 OutlinedButton(onClick = { context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + provider.phone))) },
@@ -921,6 +951,59 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
                 }
             }
         }
+    }
+
+    if (session != null) providerReportTarget?.let { provider ->
+        AlertDialog(
+            onDismissRequest = { providerReportTarget = null },
+            title = { Text(if (hindi) "स्थानीय प्रदाता की रिपोर्ट करें" else "Report local provider") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(provider.businessName, fontWeight = FontWeight.SemiBold)
+                    listOf("spam", "fraud", "unsafe", "misleading", "other").forEach { value ->
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            RadioButton(selected = providerReportReason == value,
+                                onClick = { providerReportReason = value })
+                            Text(when (value) {
+                                "spam" -> if (hindi) "स्पैम" else "Spam"
+                                "fraud" -> if (hindi) "धोखाधड़ी" else "Fraud"
+                                "unsafe" -> if (hindi) "असुरक्षित" else "Unsafe"
+                                "misleading" -> if (hindi) "भ्रामक जानकारी" else "Misleading information"
+                                else -> if (hindi) "अन्य" else "Other"
+                            })
+                        }
+                    }
+                    OutlinedTextField(providerReportDetails,
+                        { providerReportDetails = it.take(500) },
+                        label = { Text(if (hindi) "विवरण (वैकल्पिक)" else "Details (optional)") })
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val current = session
+                    if (current != null) {
+                        val target = providerReportTarget
+                        providerReportTarget = null
+                        if (target != null) scope.launch {
+                            runCatching {
+                                api.reportServiceProvider(current, target.id, providerReportReason, providerReportDetails)
+                            }.onSuccess {
+                                message = if (hindi) "रिपोर्ट भेज दी गई। धन्यवाद।" else "Report submitted. Thank you."
+                            }.onFailure {
+                                message = it.message ?: if (hindi) "रिपोर्ट नहीं भेजी जा सकी।" else "Unable to submit report."
+                            }
+                            providerReportDetails = ""
+                            providerReportReason = "other"
+                        }
+                    }
+                }) { Text(if (hindi) "रिपोर्ट भेजें" else "Submit report") }
+            },
+            dismissButton = {
+                TextButton(onClick = { providerReportTarget = null }) {
+                    Text(if (hindi) "रद्द करें" else "Cancel")
+                }
+            }
+        )
     }
 
     if (session != null) reportTarget?.let { item ->
