@@ -347,7 +347,7 @@ private fun HomeScreen(
                     .padding(22.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                     Text(if (hindi) "आपके मोहल्ले में आपका स्वागत है" else "Welcome to your neighbourhood",
                         color = Color.White.copy(alpha = .82f), fontSize = 13.sp, fontWeight = FontWeight.Medium)
-                    Text(if (hindi) "हर ज़रूरत का\\nसही समाधान, पास में।" else "Your neighbourhood.\\nEverything closer.",
+                    Text(if (hindi) "हर ज़रूरत का\nसही समाधान, पास में।" else "Your neighbourhood.\nEverything closer.",
                         color = Color.White, fontSize = 27.sp, lineHeight = 33.sp, fontWeight = FontWeight.Bold)
                     Text(if (hindi) "मरम्मत सेवाएँ खोजें और आसपास के सामान को खरीदें या बेचें।"
                         else "Find local repair help and discover pre-owned goods around you.",
