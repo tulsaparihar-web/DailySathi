@@ -53,7 +53,8 @@ Implemented in the current release-candidate branch:
 - Local provider categories include repair and assistance plus local shops, grocery shops, pharmacies, hardware/mobile shops, restaurants and tool/equipment/vehicle rentals.
 - Aas Paas Services opens directly into the marketplace; category selector is horizontally scrollable.
 - Location permission is requested only after the user taps Use location; search radius is constrained to 2, 3 or 5 km.
-- Nearby repair results show distance, community rating and the stored verification level; call and WhatsApp hand-off use explicit user taps.
+- Nearby provider profiles show distance, community rating, verification level, declared availability, opening hours and rental terms where supplied; call and WhatsApp hand-off use explicit user taps.
+- Provider registration collects availability, opening hours and rental terms for rental categories; nearby search RPC exposes only these public profile fields and approximate distance.
 - Provider detail dialog displays indicative rate cards and community reviews, with authenticated review submission.
 - Resale browsing is read-only until phone OTP verification. Posting and seller-contact disclosure require a verified Supabase session.
 - Public nearby listing RPC returns neighbourhood, approximate distance and item details, but not the seller phone number. The phone is fetched through an authenticated contact RPC only after the user taps Contact.
@@ -65,7 +66,8 @@ Configuration and release gates still required:
 - Add the Supabase project URL and publishable key to the local build configuration / GitHub secrets and enable phone OTP with an approved SMS provider.
 - Apply schema.sql first and then neighborhood_marketplace.sql to the target Supabase project.
 - Configure and test administrator moderation for pending service-provider and resale listings.
-- Add multi-photo upload, listing edit/delete, account/session lifecycle, rate-card and review detail UI.
+- Add multi-photo upload and listing edit/delete; shop/provider profile basics, availability, opening hours, rental terms, rate-card and review detail are now present in the native profile experience.
+- Configure Supabase Storage policies and a moderation-aware photo upload flow before enabling public provider/listing images.
 - Verify permission denial, location accuracy, OTP delivery, moderation, report handling and call/WhatsApp flows on physical Android devices.
 
 Do not treat a successful debug build or local PostgreSQL migration test as proof that the production Supabase project is configured or that SMS OTP delivery works.
