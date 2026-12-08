@@ -17,6 +17,8 @@ alter table public.service_providers
         'Mobile shop','Restaurant','Tool rental','Equipment rental','Vehicle rental','Other'
     ));
 
+-- Provider discovery exposes declared availability and business hours; rental terms are optional
+-- and are displayed as provider-supplied information, not a guaranteed quote.
 alter table public.service_providers
     add column if not exists verification_level text not null default 'unverified'
         check (verification_level in ('unverified','phone_verified','document_verified','admin_verified')),
