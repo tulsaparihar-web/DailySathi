@@ -78,6 +78,15 @@ jobs:
             if not (select relrowsecurity from pg_class where oid = 'public.service_provider_reports'::regclass) then
               raise exception 'RLS is not enabled on service_provider_reports';
             end if;
+            if not exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'neighborhood_listings' and policyname = 'Admins can moderate neighborhood listings' and cmd = 'ALL') then
+              raise exception 'Admin listing moderation policy is missing';
+            end if;
+            if not exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'neighborhood_listing_reports' and policyname = 'Admins can review neighborhood listing reports' and cmd = 'SELECT') then
+              raise exception 'Admin listing report access policy is missing';
+            end if;
+            if not exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'service_provider_reports' and policyname = 'Admins can review service provider reports' and cmd = 'SELECT') then
+              raise exception 'Admin provider report access policy is missing';
+            end if;
             if to_regprocedure('public.create_neighborhood_listing(text,text,text,text,text,numeric,text,text,text,text,double precision,double precision)') is null then
               raise exception 'create_neighborhood_listing RPC is missing';
             end if;
