@@ -88,7 +88,7 @@ private fun DailySathiTheme(content: @Composable () -> Unit) {
 }
 
 private enum class MainTab(val label: String) {
-    HOME("Home"), CALENDAR("Calendar"), TASKS("Tasks"), SERVICES("Services"), TOOLS("Tools"), SETTINGS("Settings")
+    HOME("Home"), REPAIR("Repair"), MARKETPLACE("Marketplace"), MORE("More")
 }
 
 @Composable
@@ -97,9 +97,7 @@ private fun DailySathiApp(database: DailySathiDatabase, openCalendarOnLaunch: Bo
     val scope = rememberCoroutineScope()
     val reminders by database.reminderDao().observeAll()
         .collectAsStateWithLifecycle(initialValue = emptyList())
-    var tab by remember {
-        mutableStateOf(if (openCalendarOnLaunch) MainTab.CALENDAR else MainTab.HOME)
-    }
+    var tab by remember { mutableStateOf(MainTab.HOME) }
     var showAdd by remember { mutableStateOf(false) }
     var editingReminder by remember { mutableStateOf<Reminder?>(null) }
     var reminderPendingDelete by remember { mutableStateOf<Reminder?>(null) }
@@ -137,54 +135,26 @@ private fun DailySathiApp(database: DailySathiDatabase, openCalendarOnLaunch: Bo
     }
 
     Scaffold(
-        containerColor = SoftBg,
-        floatingActionButton = {
-            if (tab == MainTab.HOME || tab == MainTab.TASKS) {
-                FloatingActionButton(
-                    onClick = { showAdd = true },
-                    containerColor = DailyBlue,
-                    contentColor = Color.White
-                ) { Icon(Icons.Default.Add, contentDescription = "Add") }
-            }
-        },
+        containerColor = Color(0xFFF7F8FA),
         bottomBar = {
-            NavigationBar(
-                containerColor = Color.White,
-                contentColor = Navy,
-                tonalElevation = 8.dp
-            ) {
-                MainTab.entries.forEach { item ->
+            NavigationBar(containerColor = Color.White, contentColor = Navy, tonalElevation = 6.dp) {
+                listOf(MainTab.HOME, MainTab.REPAIR, MainTab.MARKETPLACE, MainTab.MORE).forEach { item ->
                     val icon = when (item) {
                         MainTab.HOME -> Icons.Default.Home
-                        MainTab.CALENDAR -> Icons.Default.CalendarMonth
-                        MainTab.TASKS -> Icons.Default.CheckCircle
-                        MainTab.SERVICES -> Icons.Default.Handyman
-                        MainTab.TOOLS -> Icons.Default.Calculate
-                        MainTab.SETTINGS -> Icons.Default.Settings
+                        MainTab.REPAIR -> Icons.Default.Handyman
+                        MainTab.MARKETPLACE -> Icons.Default.Storefront
+                        MainTab.MORE -> Icons.Default.Menu
                     }
                     NavigationBarItem(
-                        selected = tab == item,
-                        onClick = { tab = item },
-                        icon = {
-                            Icon(
-                                icon,
-                                contentDescription = if (hindi) itemHindi(item) else item.label,
-                                modifier = Modifier.size(21.dp)
-                            )
-                        },
-                        label = {
-                            Text(
-                                if (hindi) itemHindi(item) else item.label,
-                                fontSize = 10.sp,
-                                fontWeight = if (tab == item) FontWeight.SemiBold else FontWeight.Normal
-                            )
-                        },
+                        selected = tab == item, onClick = { tab = item },
+                        icon = { Icon(icon, contentDescription = if (hindi) itemHindi(item) else item.label, modifier = Modifier.size(22.dp)) },
+                        label = { Text(if (hindi) itemHindi(item) else item.label, fontSize = 11.sp,
+                            fontWeight = if (tab == item) FontWeight.SemiBold else FontWeight.Medium) },
                         colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = DailyBlue,
-                            selectedTextColor = DailyBlue,
-                            indicatorColor = DailyBlue.copy(alpha = .10f),
-                            unselectedIconColor = Slate.copy(alpha = .72f),
-                            unselectedTextColor = Slate.copy(alpha = .72f)
+                            selectedIconColor = DailyBlue, selectedTextColor = DailyBlue,
+                            indicatorColor = DailyBlue.copy(alpha = .12f),
+                            unselectedIconColor = Slate.copy(alpha = .68f),
+                            unselectedTextColor = Slate.copy(alpha = .68f)
                         )
                     )
                 }
@@ -192,70 +162,14 @@ private fun DailySathiApp(database: DailySathiDatabase, openCalendarOnLaunch: Bo
         }
     ) { padding ->
         when (tab) {
-            MainTab.HOME -> HomeScreen(
-                reminders, hindi, Modifier.padding(padding),
-                onAdd = { showAdd = true },
-                onServices = { tab = MainTab.SERVICES },
-                onNotifications = { tab = MainTab.CALENDAR },
-                onToggle = { item ->
-                    scope.launch {
-                        val markCompleted = !item.isCompleted
-                        database.reminderDao().setCompleted(item.id, markCompleted)
-                        if (markCompleted) {
-                            ReminderAlarmScheduler.cancel(context, item.id)
-                        } else {
-                            // Read the latest due date: a recurring alarm may have advanced
-                            // it after this list item was originally composed.
-                            database.reminderDao().getById(item.id)?.dueAtMillis?.let {
-                                ReminderAlarmScheduler.schedule(context, item.id, it)
-                            }
-                        }
-                    }
-                }
-            )
-            MainTab.CALENDAR -> CalendarScreen(
-                reminders = reminders, hindi = hindi, modifier = Modifier.padding(padding),
-                onToggle = { item ->
-                    scope.launch {
-                        val markCompleted = !item.isCompleted
-                        database.reminderDao().setCompleted(item.id, markCompleted)
-                        if (markCompleted) {
-                            ReminderAlarmScheduler.cancel(context, item.id)
-                        } else {
-                            // Read the latest due date: a recurring alarm may have advanced
-                            // it after this list item was originally composed.
-                            database.reminderDao().getById(item.id)?.dueAtMillis?.let {
-                                ReminderAlarmScheduler.schedule(context, item.id, it)
-                            }
-                        }
-                    }
-                }
-            )
-            MainTab.TASKS -> TasksScreen(
-                reminders, hindi, Modifier.padding(padding),
-                onToggle = { item ->
-                    scope.launch {
-                        val markCompleted = !item.isCompleted
-                        database.reminderDao().setCompleted(item.id, markCompleted)
-                        if (markCompleted) {
-                            ReminderAlarmScheduler.cancel(context, item.id)
-                        } else {
-                            // Read the latest due date: a recurring alarm may have advanced
-                            // it after this list item was originally composed.
-                            database.reminderDao().getById(item.id)?.dueAtMillis?.let {
-                                ReminderAlarmScheduler.schedule(context, item.id, it)
-                            }
-                        }
-                    }
-                },
-                onDelete = { item -> reminderPendingDelete = item },
-                onEdit = { editingReminder = it }
-            )
-            MainTab.SERVICES -> LocalServicesScreen(hindi, Modifier.padding(padding))
-            MainTab.TOOLS -> EverydayToolsScreen(hindi, Modifier.padding(padding))
-            MainTab.SETTINGS -> SettingsScreen(
+            MainTab.HOME -> HomeScreen(hindi, Modifier.padding(padding),
+                onRepair = { tab = MainTab.REPAIR }, onMarketplace = { tab = MainTab.MARKETPLACE },
+                onMore = { tab = MainTab.MORE })
+            MainTab.REPAIR -> NeighborhoodMarketplaceScreen(hindi, Modifier.padding(padding), initialSection = "repair")
+            MainTab.MARKETPLACE -> NeighborhoodMarketplaceScreen(hindi, Modifier.padding(padding), initialSection = "resale")
+            MainTab.MORE -> SettingsScreen(
                 hindi, { hindi = it }, Modifier.padding(padding),
-                onExport = { exportLauncher.launch("DailySathi-Backup.json") },
+                onExport = { exportLauncher.launch("AasPaas-Backup.json") },
                 onImport = { importLauncher.launch(arrayOf("application/json", "text/*")) }
             )
         }
@@ -397,116 +311,114 @@ private fun DailySathiApp(database: DailySathiDatabase, openCalendarOnLaunch: Bo
 
 @Composable
 private fun HomeScreen(
-    reminders: List<Reminder>,
     hindi: Boolean,
     modifier: Modifier,
-    onAdd: () -> Unit,
-    onServices: () -> Unit,
-    onNotifications: () -> Unit,
-    onToggle: (Reminder) -> Unit
+    onRepair: () -> Unit,
+    onMarketplace: () -> Unit,
+    onMore: () -> Unit
 ) {
-    val pending = reminders.count { !it.isCompleted }
-    val completed = reminders.count { it.isCompleted }
     LazyColumn(
         modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 22.dp, bottom = 100.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 28.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
         item {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Column {
-                    Text("PARIHAR DIGITAL LABS", color = Teal, fontSize = 10.sp,
-                        fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
-                    Text("आस-पास", color = Navy, fontSize = 27.sp, fontWeight = FontWeight.ExtraBold)
-                    Text(if (hindi) "आपका हर दिन, व्यवस्थित।" else "Your day, organized.",
-                        color = Slate.copy(alpha = .72f), fontSize = 14.sp)
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(11.dp)) {
+                    Surface(shape = RoundedCornerShape(16.dp), color = Color(0xFFEAF2FC)) {
+                        Icon(Icons.Default.HomeWork, null, tint = DailyBlue, modifier = Modifier.padding(11.dp).size(26.dp))
+                    }
+                    Column {
+                        Text("आस-पास", color = Navy, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("AAS PAAS  ·  PARIHAR DIGITAL LABS", color = Slate.copy(alpha = .62f),
+                            fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = .7.sp)
+                    }
                 }
-                Surface(shape = CircleShape, color = Color.White, shadowElevation = 2.dp) {
-                    IconButton(onClick = onNotifications) {
-                        Icon(Icons.Default.NotificationsNone, contentDescription = if (hindi) "आगामी रिमाइंडर" else "Upcoming reminders", tint = Navy)
+                IconButton(onClick = onMore) {
+                    Icon(Icons.Default.AccountCircle, contentDescription = if (hindi) "अधिक" else "More",
+                        tint = Navy, modifier = Modifier.size(27.dp))
+                }
+            }
+        }
+        item {
+            Surface(shape = RoundedCornerShape(26.dp), color = Navy, modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.background(Brush.linearGradient(listOf(Color(0xFF123B68), Color(0xFF176B78))))
+                    .padding(22.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                    Text(if (hindi) "आपके मोहल्ले में आपका स्वागत है" else "Welcome to your neighbourhood",
+                        color = Color.White.copy(alpha = .82f), fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                    Text(if (hindi) "हर ज़रूरत का
+सही समाधान, पास में।" else "Your neighbourhood.
+Everything closer.",
+                        color = Color.White, fontSize = 27.sp, lineHeight = 33.sp, fontWeight = FontWeight.Bold)
+                    Text(if (hindi) "मरम्मत सेवाएँ खोजें और आसपास के सामान को खरीदें या बेचें।"
+                        else "Find local repair help and discover pre-owned goods around you.",
+                        color = Color.White.copy(alpha = .84f), fontSize = 13.sp, lineHeight = 19.sp)
+                }
+            }
+        }
+        item {
+            Text(if (hindi) "आप क्या करना चाहते हैं?" else "What are you looking for?",
+                color = Navy, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+        }
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Surface(onClick = onRepair, shape = RoundedCornerShape(22.dp), color = Color.White,
+                    modifier = Modifier.fillMaxWidth(), shadowElevation = 1.dp) {
+                    Row(Modifier.padding(17.dp), verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                        Surface(shape = RoundedCornerShape(17.dp), color = Color(0xFFE8F4F0)) {
+                            Icon(Icons.Default.Handyman, null, tint = Teal, modifier = Modifier.padding(15.dp).size(29.dp))
+                        }
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(if (hindi) "मरम्मत और सेवाएँ" else "Repair & Services",
+                                color = Navy, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                            Text(if (hindi) "इलेक्ट्रीशियन, प्लंबर, मिस्त्री और अन्य"
+                                else "Electricians, plumbers, mechanics and more",
+                                color = Slate.copy(alpha = .7f), fontSize = 12.sp, lineHeight = 17.sp)
+                        }
+                        Icon(Icons.Default.ArrowForward, null, tint = Teal)
+                    }
+                }
+                Surface(onClick = onMarketplace, shape = RoundedCornerShape(22.dp), color = Color.White,
+                    modifier = Modifier.fillMaxWidth(), shadowElevation = 1.dp) {
+                    Row(Modifier.padding(17.dp), verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                        Surface(shape = RoundedCornerShape(17.dp), color = Color(0xFFFFF1E5)) {
+                            Icon(Icons.Default.Storefront, null, tint = Color(0xFFE87924),
+                                modifier = Modifier.padding(15.dp).size(29.dp))
+                        }
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(if (hindi) "मार्केटप्लेस" else "Marketplace",
+                                color = Navy, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                            Text(if (hindi) "पुराना सामान खरीदें और बेचें"
+                                else "Buy and sell pre-owned items nearby",
+                                color = Slate.copy(alpha = .7f), fontSize = 12.sp, lineHeight = 17.sp)
+                        }
+                        Icon(Icons.Default.ArrowForward, null, tint = Color(0xFFE87924))
                     }
                 }
             }
         }
         item {
-            Surface(shape = RoundedCornerShape(24.dp), color = Navy, modifier = Modifier.fillMaxWidth()) {
-                Column(
-                    Modifier.background(Brush.linearGradient(listOf(Navy, DailyBlue, Teal))).padding(22.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text(if (hindi) "नमस्ते!" else "Hello there!", color = Color.White.copy(alpha = .8f))
-                    Text(
-                        if (hindi) "आज की छोटी बातें,\nकल की बड़ी राहत।" else "Make room for what\nmatters today.",
-                        color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.Bold, lineHeight = 29.sp
-                    )
-                    Text(
-                        if (hindi) "$pending रिमाइंडर बाकी हैं" else "$pending reminders pending",
-                        color = Color.White.copy(alpha = .8f), fontSize = 13.sp
-                    )
-                }
-            }
-        }
-        item {
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                SummaryCard(if (hindi) "बाकी" else "Pending", pending.toString(),
-                    Icons.Default.NotificationsActive, DailyBlue, Modifier.weight(1f))
-                SummaryCard(if (hindi) "पूरे हुए" else "Completed", completed.toString(),
-                    Icons.Default.TaskAlt, Teal, Modifier.weight(1f))
-            }
-        }
-        item {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(if (hindi) "त्वरित पहुँच" else "Quick access",
-                    fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Navy)
-                TextButton(onClick = onAdd) { Text(if (hindi) "जोड़ें +" else "Add +") }
-            }
-        }
-        item {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    QuickCard(if (hindi) "रिमाइंडर" else "Reminders",
-                        if (hindi) "याद रखें" else "Stay on track",
-                        Icons.Default.Notifications, DailyBlue, Modifier.weight(1f), onAdd)
-                    QuickCard(if (hindi) "स्थानीय सेवाएँ" else "Local Services",
-                        if (hindi) "कारीगर और मददगार खोजें" else "Find trusted local help",
-                        Icons.Default.Handyman, Teal, Modifier.weight(1f), onServices)
-                }
-                Text(if (hindi) "इलेक्ट्रीशियन, प्लंबर, मिस्त्री, बढ़ई, सफाई सहायक और अन्य सेवाओं के लिए Services टैब खोलें।"
-                    else "Find electricians, plumbers, masons, carpenters, cleaners and more in the Services tab.",
-                    color = Slate.copy(alpha = .65f), fontSize = 12.sp)
-            }
-        }
-        item { Text(if (hindi) "आपके रिमाइंडर" else "Your reminders",
-            fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Navy) }
-        if (reminders.isEmpty()) {
-            item {
-                Surface(shape = RoundedCornerShape(18.dp), color = Color.White, modifier = Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(Icons.Default.HomeRepairService, contentDescription = null,
-                            tint = DailyBlue, modifier = Modifier.size(34.dp))
-                        Spacer(Modifier.height(8.dp))
-                        Text(if (hindi) "अभी कोई रिमाइंडर नहीं" else "Nothing on your list yet",
-                            fontWeight = FontWeight.SemiBold)
-                        Text(if (hindi) "अपना पहला रिमाइंडर जोड़ें।" else "Add your first reminder to get started.",
-                            color = Slate.copy(alpha = .65f), fontSize = 13.sp)
-                        TextButton(onClick = onAdd) { Text(if (hindi) "रिमाइंडर जोड़ें" else "Add a reminder") }
+            Surface(shape = RoundedCornerShape(18.dp), color = Color(0xFFEFF4F8), modifier = Modifier.fillMaxWidth()) {
+                Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Icon(Icons.Default.VerifiedUser, null, tint = DailyBlue, modifier = Modifier.size(24.dp))
+                    Column {
+                        Text(if (hindi) "स्थानीय और पड़ोस-केंद्रित" else "Local by design",
+                            color = Navy, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                        Text(if (hindi) "सीधे स्थानीय लोगों से जुड़ें। जानकारी साझा करने से पहले जाँचें।"
+                            else "Connect with nearby people. Check details before making arrangements.",
+                            color = Slate.copy(alpha = .72f), fontSize = 11.sp, lineHeight = 16.sp)
                     }
                 }
             }
-        } else {
-            items(reminders.take(5), key = { it.id }) { reminder -> ReminderRow(reminder, hindi, onToggle) }
         }
         item {
-            Text("A product of Parihar Digital Labs", color = Slate.copy(alpha = .5f),
-                fontSize = 11.sp, modifier = Modifier.fillMaxWidth())
+            Text(if (hindi) "आपके मोहल्ले की हर ज़रूरत, बस पास में।"
+                else "Everything your neighbourhood needs, close by.",
+                color = Slate.copy(alpha = .5f), fontSize = 11.sp)
         }
     }
 }
@@ -1892,11 +1804,9 @@ private fun AddReminderDialog(
 
 private fun itemHindi(tab: MainTab): String = when (tab) {
     MainTab.HOME -> "होम"
-    MainTab.CALENDAR -> "कैलेंडर"
-    MainTab.TASKS -> "कार्य"
-    MainTab.SERVICES -> "सेवाएँ"
-    MainTab.TOOLS -> "टूल्स"
-    MainTab.SETTINGS -> "सेटिंग्स"
+    MainTab.REPAIR -> "रिपेयर"
+    MainTab.MARKETPLACE -> "मार्केट"
+    MainTab.MORE -> "अधिक"
 }
 
 
