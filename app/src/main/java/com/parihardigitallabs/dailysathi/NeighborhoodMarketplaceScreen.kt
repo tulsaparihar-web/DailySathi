@@ -101,6 +101,17 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
     var reviewRating by remember { mutableIntStateOf(5) }
     var reviewDraft by remember { mutableStateOf("") }
 
+    fun openProviderDirections(provider: NearbyRepairProvider) {
+        val destination = listOf(provider.businessName, provider.area, provider.city)
+            .filter { it.isNotBlank() }.joinToString(", ")
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=" + Uri.encode(destination)))
+        runCatching { context.startActivity(intent) }
+            .onFailure {
+                message = if (hindi) "दिशा-निर्देश खोलने के लिए कोई मैप ऐप उपलब्ध नहीं है।"
+                    else "No map app is available to open directions."
+            }
+    }
+
     fun startProviderReport(provider: NearbyRepairProvider) {
         if (session == null) {
             authPurpose = "report_provider"
@@ -431,11 +442,11 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
                                     Text(if (hindi) "रिपोर्ट" else "Report")
                                 }
                             }
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 OutlinedButton(onClick = { context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + provider.phone))) },
                                     modifier = Modifier.weight(1f)) {
                                     Icon(Icons.Default.Call, contentDescription = null)
-                                    Spacer(Modifier.width(5.dp))
+                                    Spacer(Modifier.width(4.dp))
                                     Text(if (hindi) "कॉल" else "Call")
                                 }
                                 OutlinedButton(onClick = {
@@ -443,8 +454,14 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
                                     context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/$digits")))
                                 }, modifier = Modifier.weight(1f)) {
                                     Icon(Icons.Default.Chat, contentDescription = null)
-                                    Spacer(Modifier.width(5.dp))
+                                    Spacer(Modifier.width(4.dp))
                                     Text("WhatsApp")
+                                }
+                                OutlinedButton(onClick = { openProviderDirections(provider) },
+                                    modifier = Modifier.weight(1f)) {
+                                    Icon(Icons.Default.Directions, contentDescription = null)
+                                    Spacer(Modifier.width(4.dp))
+                                    Text(if (hindi) "रास्ता" else "Directions")
                                 }
                             }
                         }
@@ -554,18 +571,23 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
                                     Text(if (hindi) "रिपोर्ट" else "Report")
                                 }
                             }
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 OutlinedButton(onClick = { context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + provider.phone))) },
                                     modifier = Modifier.weight(1f)) {
-                                    Icon(Icons.Default.Call, contentDescription = null); Spacer(Modifier.width(5.dp))
+                                    Icon(Icons.Default.Call, contentDescription = null); Spacer(Modifier.width(4.dp))
                                     Text(if (hindi) "कॉल" else "Call")
                                 }
                                 OutlinedButton(onClick = {
                                     val digits = provider.phone.filter { it.isDigit() }
                                     context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/$digits")))
                                 }, modifier = Modifier.weight(1f)) {
-                                    Icon(Icons.Default.Chat, contentDescription = null); Spacer(Modifier.width(5.dp))
+                                    Icon(Icons.Default.Chat, contentDescription = null); Spacer(Modifier.width(4.dp))
                                     Text("WhatsApp")
+                                }
+                                OutlinedButton(onClick = { openProviderDirections(provider) },
+                                    modifier = Modifier.weight(1f)) {
+                                    Icon(Icons.Default.Directions, contentDescription = null); Spacer(Modifier.width(4.dp))
+                                    Text(if (hindi) "रास्ता" else "Directions")
                                 }
                             }
                         }
