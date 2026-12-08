@@ -348,7 +348,7 @@ private fun HomeScreen(
                 horizontalArrangement = Arrangement.SpaceBetween) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(11.dp)) {
                     Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.primaryContainer) {
-                        Icon(Icons.Default.HomeWork, null, tint = DailyBlue, modifier = Modifier.padding(11.dp).size(26.dp))
+                        Icon(Icons.Default.HomeWork, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(11.dp).size(26.dp))
                     }
                     Column {
                         Text("आस-पास", color = MaterialTheme.colorScheme.onSurface, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
@@ -358,7 +358,7 @@ private fun HomeScreen(
                 }
                 IconButton(onClick = onMore) {
                     Icon(Icons.Default.AccountCircle, contentDescription = if (hindi) "अधिक" else "More",
-                        tint = Navy, modifier = Modifier.size(27.dp))
+                        tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(27.dp))
                 }
             }
         }
@@ -378,20 +378,20 @@ private fun HomeScreen(
         }
         item {
             Text(if (hindi) "आप क्या करना चाहते हैं?" else "What are you looking for?",
-                color = Navy, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                color = MaterialTheme.colorScheme.onSurface, fontSize = 19.sp, fontWeight = FontWeight.Bold)
         }
         item {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Surface(onClick = onRepair, shape = RoundedCornerShape(22.dp), color = Color.White,
+                Surface(onClick = onRepair, shape = RoundedCornerShape(22.dp), color = MaterialTheme.colorScheme.surface,
                     modifier = Modifier.fillMaxWidth(), shadowElevation = 1.dp) {
                     Row(Modifier.padding(17.dp), verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                         Surface(shape = RoundedCornerShape(17.dp), color = MaterialTheme.colorScheme.secondaryContainer) {
-                            Icon(Icons.Default.Handyman, null, tint = Teal, modifier = Modifier.padding(15.dp).size(29.dp))
+                            Icon(Icons.Default.Handyman, null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.padding(15.dp).size(29.dp))
                         }
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(if (hindi) "मरम्मत और सेवाएँ" else "Repair & Services",
-                                color = Navy, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                                color = MaterialTheme.colorScheme.onSurface, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                             Text(if (hindi) "इलेक्ट्रीशियन, प्लंबर, मिस्त्री और अन्य"
                                 else "Electricians, plumbers, mechanics and more",
                                 color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, lineHeight = 17.sp)
@@ -426,7 +426,7 @@ private fun HomeScreen(
                     Icon(Icons.Default.VerifiedUser, null, tint = DailyBlue, modifier = Modifier.size(24.dp))
                     Column {
                         Text(if (hindi) "स्थानीय और पड़ोस-केंद्रित" else "Local by design",
-                            color = Navy, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                            color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
                         Text(if (hindi) "सीधे स्थानीय लोगों से जुड़ें। जानकारी साझा करने से पहले जाँचें।"
                             else "Connect with nearby people. Check details before making arrangements.",
                             color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, lineHeight = 16.sp)
