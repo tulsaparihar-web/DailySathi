@@ -377,7 +377,19 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
                                 color = MarketplaceTeal, fontSize = 12.sp)
                             Text(String.format(java.util.Locale.US, "%.1f km away", provider.distanceKm),
                                 color = MarketplaceMuted, fontSize = 11.sp)
+                            Text(availabilityLabel(provider.availabilityStatus, hindi),
+                                color = MarketplaceTeal, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                            if (provider.openingHours.isNotBlank()) Text(
+                                (if (hindi) "समय: " else "Hours: ") + provider.openingHours,
+                                color = MarketplaceMuted, fontSize = 11.sp)
                             if (provider.description.isNotBlank()) Text(provider.description, color = MarketplaceMuted, fontSize = 12.sp)
+                            if (provider.rentalTerms.isNotBlank()) Text(
+                                (if (hindi) "किराये की शर्तें: " else "Rental terms: ") + provider.rentalTerms,
+                                color = MarketplaceMuted, fontSize = 11.sp)
+                            TextButton(onClick = { loadProviderDetails(provider) },
+                                contentPadding = PaddingValues(horizontal = 0.dp, vertical = 2.dp)) {
+                                Text(if (hindi) "प्रोफ़ाइल, दरें और समीक्षाएँ" else "Profile, rates & reviews")
+                            }
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 OutlinedButton(onClick = { context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + provider.phone))) },
                                     modifier = Modifier.weight(1f)) {
@@ -476,7 +488,15 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
                             Text(String.format(java.util.Locale.US, "%.1f km · ★ %.1f (%d)",
                                 provider.distanceKm, provider.averageRating, provider.reviewCount),
                                 color = MarketplaceMuted, fontSize = 12.sp)
+                            Text(availabilityLabel(provider.availabilityStatus, hindi),
+                                color = MarketplaceTeal, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                            if (provider.openingHours.isNotBlank()) Text(
+                                (if (hindi) "समय: " else "Hours: ") + provider.openingHours,
+                                color = MarketplaceMuted, fontSize = 11.sp)
                             if (provider.description.isNotBlank()) Text(provider.description, color = MarketplaceMuted, fontSize = 12.sp)
+                            if (provider.rentalTerms.isNotBlank()) Text(
+                                (if (hindi) "किराये की शर्तें: " else "Rental terms: ") + provider.rentalTerms,
+                                color = MarketplaceMuted, fontSize = 11.sp)
                             TextButton(
                                 onClick = { loadProviderDetails(provider) },
                                 contentPadding = PaddingValues(horizontal = 0.dp, vertical = 2.dp)
@@ -628,6 +648,16 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
                             color = MarketplaceTeal,
                             fontSize = 12.sp
                         )
+                        Text(availabilityLabel(provider.availabilityStatus, hindi),
+                            color = MarketplaceTeal, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                        if (provider.openingHours.isNotBlank()) Text(
+                            (if (hindi) "खुलने का समय: " else "Opening hours: ") + provider.openingHours,
+                            color = MarketplaceMuted, fontSize = 12.sp)
+                        if (provider.rentalTerms.isNotBlank()) Text(
+                            (if (hindi) "किराये की शर्तें: " else "Rental terms: ") + provider.rentalTerms,
+                            color = MarketplaceMuted, fontSize = 12.sp)
+                        if (provider.description.isNotBlank()) Text(provider.description,
+                            color = MarketplaceNavy, fontSize = 12.sp)
                         Text(
                             String.format(java.util.Locale.US, "★ %.1f (%d)", provider.averageRating, provider.reviewCount),
                             color = MarketplaceMuted,
@@ -823,7 +853,7 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
     }
 
     if (showProviderDialog) {
-        ProviderRegistrationDialog(hindi, session?.phone.orEmpty(), onDismiss = { showProviderDialog = false }) { business, service, contactName, cityName, neighbourhood, details ->
+        ProviderRegistrationDialog(hindi, session?.phone.orEmpty(), onDismiss = { showProviderDialog = false }) { business, service, contactName, cityName, neighbourhood, details, availability, hours, rentalTerms ->
             val currentSession = session
             val currentLocation = location
             if (currentSession == null || currentLocation == null) {
@@ -835,7 +865,8 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
                 scope.launch {
                     runCatching {
                         api.submitVerifiedProvider(currentSession, business, service, contactName, cityName,
-                            neighbourhood, details, currentLocation.latitude, currentLocation.longitude)
+                            neighbourhood, details, currentLocation.latitude, currentLocation.longitude,
+                            availability, hours, rentalTerms)
                     }.onSuccess {
                         message = if (hindi) "आवेदन समीक्षा के लिए भेज दिया गया है। स्वीकृति के बाद आप आसपास दिखाई देंगे।"
                             else "Your application was submitted for review. You will appear in nearby results after approval."
@@ -1031,6 +1062,20 @@ private fun categoryLabel(value: String, hindi: Boolean): String = if (!hindi) v
     else -> value
 }
 
+private fun availabilityLabel(value: String, hindi: Boolean): String = if (!hindi) when (value) {
+    "available_now" -> "Available now"
+    "available_today" -> "Available today"
+    "busy" -> "Busy"
+    "closed" -> "Closed"
+    else -> "Availability not set"
+} else when (value) {
+    "available_now" -> "अभी उपलब्ध"
+    "available_today" -> "आज उपलब्ध"
+    "busy" -> "व्यस्त"
+    "closed" -> "बंद"
+    else -> "उपलब्धता नहीं बताई"
+}
+
 private fun verificationLabel(value: String, hindi: Boolean): String = if (!hindi) when(value) {
     "phone_verified" -> "Phone verified"
     "document_verified" -> "Documents checked"
@@ -1121,7 +1166,7 @@ private fun conditionLabel(value: String, hindi: Boolean): String = if (!hindi) 
 @Composable
 private fun ProviderRegistrationDialog(
     hindi: Boolean, verifiedPhone: String, onDismiss: () -> Unit,
-    onSubmit: (String, String, String, String, String, String) -> Unit
+    onSubmit: (String, String, String, String, String, String, String, String, String) -> Unit
 ) {
     val services = listOf(
         "Electrician", "Plumber", "Mason", "Carpenter", "Painter",
@@ -1138,6 +1183,10 @@ private fun ProviderRegistrationDialog(
     var city by remember { mutableStateOf("") }
     var area by remember { mutableStateOf("") }
     var details by remember { mutableStateOf("") }
+    var availability by remember { mutableStateOf("unknown") }
+    var openingHours by remember { mutableStateOf("") }
+    var rentalTerms by remember { mutableStateOf("") }
+    var availabilityExpanded by remember { mutableStateOf(false) }
     var categoryExpanded by remember { mutableStateOf(false) }
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -1167,8 +1216,28 @@ private fun ProviderRegistrationDialog(
                 OutlinedTextField(area, { area = it.take(100) },
                     label = { Text(if (hindi) "इलाका / कॉलोनी" else "Area / neighbourhood") }, singleLine = true)
                 OutlinedTextField(details, { details = it.take(500) },
-                    label = { Text(if (hindi) "सेवा का विवरण (वैकल्पिक)" else "Service details (optional)") }, minLines = 2)
+                    label = { Text(if (hindi) "व्यवसाय / सेवा का विवरण" else "Business / service description") }, minLines = 2)
+                Box {
+                    OutlinedButton(onClick = { availabilityExpanded = true }, modifier = Modifier.fillMaxWidth()) {
+                        Text((if (hindi) "उपलब्धता: " else "Availability: ") + availabilityLabel(availability, hindi))
+                    }
+                    DropdownMenu(expanded = availabilityExpanded, onDismissRequest = { availabilityExpanded = false }) {
+                        listOf("unknown", "available_now", "available_today", "busy", "closed").forEach { status ->
+                            DropdownMenuItem(text = { Text(availabilityLabel(status, hindi)) },
+                                onClick = { availability = status; availabilityExpanded = false })
+                        }
+                    }
+                }
+                OutlinedTextField(openingHours, { openingHours = it.take(200) },
+                    label = { Text(if (hindi) "खुलने का समय (जैसे सोम-शनि, 9am-8pm)" else "Opening hours (e.g. Mon-Sat, 9am-8pm)") },
+                    singleLine = true)
+                if (category.contains("rental", ignoreCase = true)) {
+                    OutlinedTextField(rentalTerms, { rentalTerms = it.take(500) },
+                        label = { Text(if (hindi) "किराये की शर्तें, जमा राशि और अवधि" else "Rental terms, deposit and duration") },
+                        minLines = 2)
+                }
                 Text(if (hindi) "आपका आवेदन समीक्षा के बाद ही सार्वजनिक होगा।"
+
                     else "Your application will become public only after moderation.",
                     color = MarketplaceMuted, fontSize = 11.sp)
             }
@@ -1176,7 +1245,8 @@ private fun ProviderRegistrationDialog(
         confirmButton = {
             TextButton(enabled = business.trim().length >= 2 && contactName.trim().length >= 2 &&
                 city.trim().length >= 2 && area.trim().length >= 2,
-                onClick = { onSubmit(business.trim(), category, contactName.trim(), city.trim(), area.trim(), details.trim()) }) {
+                onClick = { onSubmit(business.trim(), category, contactName.trim(), city.trim(), area.trim(),
+                    details.trim(), availability, openingHours.trim(), rentalTerms.trim()) }) {
                 Text(if (hindi) "समीक्षा के लिए भेजें" else "Submit for review")
             }
         },
