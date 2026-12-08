@@ -523,11 +523,16 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
                         Column(Modifier.padding(13.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(item.title, modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
-                                Text(when (item.listingType) {
-                                    "free" -> if (hindi) "मुफ़्त" else "Free"
-                                    "swap" -> if (hindi) "बदलें" else "Swap"
-                                    else -> "₹" + item.priceInr.toLong()
-                                }, color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.Bold)
+                                Surface(color = MaterialTheme.colorScheme.secondaryContainer,
+                                    shape = RoundedCornerShape(12.dp)) {
+                                    Text(when (item.listingType) {
+                                        "free" -> if (hindi) "मुफ़्त" else "Free"
+                                        "swap" -> if (hindi) "बदलें" else "Swap"
+                                        else -> "₹" + item.priceInr.toLong()
+                                    }, color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                        fontWeight = FontWeight.Bold,
+                                        modifier = Modifier.padding(horizontal = 11.dp, vertical = 7.dp))
+                                }
                             }
                             Text(resaleCategoryLabel(item.category, hindi) + " · " + item.area + ", " + item.city,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
@@ -599,9 +604,9 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
                     }
                 }
                 items(visibleProviders, key = { it.id }) { provider ->
-                    Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(16.dp), tonalElevation = 1.dp,
+                    Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(20.dp), tonalElevation = 2.dp,
                         modifier = Modifier.fillMaxWidth()) {
-                        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(provider.businessName, modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
                                 if (provider.verificationLevel != "unverified") {
@@ -700,9 +705,9 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
                     }
                 }
                 items(visibleListings, key = { it.id }) { item ->
-                    Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(16.dp), tonalElevation = 1.dp,
+                    Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(20.dp), tonalElevation = 2.dp,
                         modifier = Modifier.fillMaxWidth()) {
-                        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(item.title, modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
                                 Text(when (item.listingType) {
