@@ -288,7 +288,7 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
             "repair" -> if (hindi) "मरम्मत और स्थानीय सेवाएँ" else "Repair & local services"
             "resale" -> if (hindi) "आस-पास खरीदें और बेचें" else "Buy & sell nearby"
             else -> if (hindi) "आस-पास का मार्केटप्लेस" else "Neighbourhood marketplace"
-        }, color = MarketplaceNavy, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+        }, color = MaterialTheme.colorScheme.onSurface, fontSize = 24.sp, fontWeight = FontWeight.Bold)
         Text(when (section) {
             "repair" -> if (hindi) "अपने क्षेत्र के भरोसेमंद कारीगर और सेवा प्रदाता खोजें।"
                 else "Find local professionals for everyday repairs and services."
@@ -296,21 +296,21 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
                 else "Discover pre-owned items or list something to sell in your neighbourhood."
             else -> if (hindi) "स्थानीय दुकानें, सेवाएँ और पड़ोस की लिस्टिंग खोजें।"
                 else "Discover local shops, services and neighbourhood listings."
-        }, color = MarketplaceMuted, fontSize = 13.sp)
+        }, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
         Spacer(Modifier.height(14.dp))
         Spacer(Modifier.height(4.dp))
-        Surface(color = MarketplaceSurface, shape = RoundedCornerShape(18.dp), tonalElevation = 1.dp,
+        Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(18.dp), tonalElevation = 1.dp,
             modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.LocationOn, tint = MarketplaceTeal, contentDescription = null)
+                    Icon(Icons.Default.LocationOn, tint = MaterialTheme.colorScheme.secondary, contentDescription = null)
                     Column(Modifier.weight(1f).padding(start = 8.dp)) {
-                        Text(if (hindi) "आपके आसपास" else "Around you", color = MarketplaceNavy, fontWeight = FontWeight.SemiBold)
+                        Text(if (hindi) "आपके आसपास" else "Around you", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
                         Text(if (location == null) {
                             if (hindi) "लोकेशन केवल खोज के समय उपयोग होगी" else "Location is used only when you search"
                         } else {
                             if (hindi) "लोकेशन उपलब्ध" else "Location ready"
-                        }, color = MarketplaceMuted, fontSize = 11.sp)
+                        }, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
                     }
                     OutlinedButton(onClick = { requestLocation() }, enabled = !locationBusy) {
                         Text(if (locationBusy) (if (hindi) "प्राप्त हो रहा..." else "Getting...")
@@ -318,7 +318,7 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
                     }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(if (hindi) "दायरा" else "Radius", color = MarketplaceMuted, fontSize = 12.sp)
+                    Text(if (hindi) "दायरा" else "Radius", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
                     Spacer(Modifier.width(8.dp))
                     listOf(2, 3, 5).forEach { km ->
                         FilterChip(selected = radius == km, onClick = { radius = km },
@@ -328,11 +328,11 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
                 if (section == "repair" || section == "resale") {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text(if (hindi) "श्रेणी" else "Category", color = MarketplaceMuted, fontSize = 11.sp)
+                            Text(if (hindi) "श्रेणी" else "Category", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
                             Text(if (category == "All") {
                                 if (hindi) "सभी श्रेणियाँ" else "All categories"
                             } else if (section == "repair") categoryLabel(category, hindi) else resaleCategoryLabel(category, hindi),
-                                color = MarketplaceNavy, fontWeight = FontWeight.SemiBold)
+                                color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
                         }
                         OutlinedButton(onClick = { showCategorySheet = true }) {
                             Icon(Icons.Default.Tune, contentDescription = null)
@@ -368,7 +368,7 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
                         }
                         Text(if (hindi) "परिणाम Aas Paas की स्वीकृत स्थानीय डायरेक्टरी और सक्रिय लिस्टिंग से आएँगे।"
                             else "Results come from Aas Paas approved local providers and active neighbourhood listings.",
-                            color = MarketplaceMuted, fontSize = 11.sp)
+                            color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
                     }
                 }
                 if (section == "repair") {
@@ -443,36 +443,36 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
                 query.isBlank() || matchesDiscoveryQuery(query, listOf(item.title, item.description, item.category, item.area, item.city, item.listingType))
             }
             Text(if (hindi) "स्थानीय सेवाएँ और दुकानें" else "Local services and shops",
-                color = MarketplaceNavy, fontWeight = FontWeight.SemiBold)
+                color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
             if (matchingProviders.isEmpty() && matchingListings.isEmpty() && !loading) {
                 Text(if (hindi) "खोज शुरू करने पर आसपास के परिणाम यहाँ दिखेंगे।" else "Run a search to see nearby results here.",
-                    color = MarketplaceMuted, fontSize = 12.sp)
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
             }
             LazyColumn(verticalArrangement = Arrangement.spacedBy(9.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
                 items(matchingProviders, key = { "provider-" + it.id }) { provider ->
-                    Surface(color = MarketplaceSurface, shape = RoundedCornerShape(16.dp), tonalElevation = 1.dp,
+                    Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(16.dp), tonalElevation = 1.dp,
                         modifier = Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(13.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(provider.businessName, modifier = Modifier.weight(1f), color = MarketplaceNavy, fontWeight = FontWeight.SemiBold)
+                                Text(provider.businessName, modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
                                 if (provider.verificationLevel != "unverified") {
                                     AssistChip(onClick = {}, label = { Text(verificationLabel(provider.verificationLevel, hindi)) },
                                         leadingIcon = { Icon(Icons.Default.Verified, contentDescription = null) })
                                 }
                             }
                             Text(categoryLabel(provider.category, hindi) + " · " + provider.area + ", " + provider.city,
-                                color = MarketplaceTeal, fontSize = 12.sp)
+                                color = MaterialTheme.colorScheme.secondary, fontSize = 12.sp)
                             Text(String.format(java.util.Locale.US, "%.1f km away", provider.distanceKm),
-                                color = MarketplaceMuted, fontSize = 11.sp)
+                                color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
                             Text(availabilityLabel(provider.availabilityStatus, hindi),
-                                color = MarketplaceTeal, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                                color = MaterialTheme.colorScheme.secondary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                             if (provider.openingHours.isNotBlank()) Text(
                                 (if (hindi) "समय: " else "Hours: ") + provider.openingHours,
-                                color = MarketplaceMuted, fontSize = 11.sp)
-                            if (provider.description.isNotBlank()) Text(provider.description, color = MarketplaceMuted, fontSize = 12.sp)
+                                color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+                            if (provider.description.isNotBlank()) Text(provider.description, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
                             if (provider.rentalTerms.isNotBlank()) Text(
                                 (if (hindi) "किराये की शर्तें: " else "Rental terms: ") + provider.rentalTerms,
-                                color = MarketplaceMuted, fontSize = 11.sp)
+                                color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 TextButton(onClick = { loadProviderDetails(provider) },
                                     contentPadding = PaddingValues(horizontal = 0.dp, vertical = 2.dp)) {
@@ -513,27 +513,27 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
                 if (matchingListings.isNotEmpty()) {
                     item {
                         Text(if (hindi) "आसपास का सामान" else "Nearby goods",
-                            color = MarketplaceNavy, fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold,
                             modifier = Modifier.padding(top = 5.dp))
                     }
                 }
                 items(matchingListings, key = { "listing-" + it.id }) { item ->
-                    Surface(color = MarketplaceSurface, shape = RoundedCornerShape(16.dp), tonalElevation = 1.dp,
+                    Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(16.dp), tonalElevation = 1.dp,
                         modifier = Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(13.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(item.title, modifier = Modifier.weight(1f), color = MarketplaceNavy, fontWeight = FontWeight.SemiBold)
+                                Text(item.title, modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
                                 Text(when (item.listingType) {
                                     "free" -> if (hindi) "मुफ़्त" else "Free"
                                     "swap" -> if (hindi) "बदलें" else "Swap"
                                     else -> "₹" + item.priceInr.toLong()
-                                }, color = MarketplaceTeal, fontWeight = FontWeight.Bold)
+                                }, color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.Bold)
                             }
                             Text(resaleCategoryLabel(item.category, hindi) + " · " + item.area + ", " + item.city,
-                                color = MarketplaceMuted, fontSize = 12.sp)
+                                color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
                             Text(String.format(java.util.Locale.US, "%.1f km", item.distanceKm),
-                                color = MarketplaceMuted, fontSize = 11.sp)
-                            if (item.description.isNotBlank()) Text(item.description, color = MarketplaceMuted, fontSize = 12.sp)
+                                color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+                            if (item.description.isNotBlank()) Text(item.description, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
                             Button(onClick = {
                                 if (session == null) { pendingContactId = item.id; authPurpose = "contact"; showPhoneDialog = true }
                                 else {
@@ -558,7 +558,7 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
         } else if (section == "repair") {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 Text(if (hindi) "स्थानीय सेवा प्रदाता" else "Local service providers",
-                    color = MarketplaceNavy, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                    color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                 TextButton(onClick = {
                     authPurpose = "provider"
                     if (session == null) showPhoneDialog = true
@@ -582,12 +582,12 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.spacedBy(7.dp)) {
                                 Icon(Icons.Default.Handyman, contentDescription = null,
-                                    tint = MarketplaceTeal, modifier = Modifier.size(34.dp))
+                                    tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(34.dp))
                                 Text(if (hindi) "अभी कोई सेवा प्रदाता नहीं मिला" else "No service providers found yet",
-                                    color = MarketplaceNavy, fontWeight = FontWeight.SemiBold)
+                                    color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
                                 Text(if (hindi) "लोकेशन प्राप्त करके आसपास खोजें, या अपने व्यवसाय को सूचीबद्ध करें।"
                                     else "Use your location to search nearby, or register your local service.",
-                                    color = MarketplaceMuted, fontSize = 12.sp)
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
                                 OutlinedButton(onClick = {
                                     authPurpose = "provider"
                                     if (session == null) showPhoneDialog = true
@@ -599,30 +599,30 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
                     }
                 }
                 items(visibleProviders, key = { it.id }) { provider ->
-                    Surface(color = MarketplaceSurface, shape = RoundedCornerShape(16.dp), tonalElevation = 1.dp,
+                    Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(16.dp), tonalElevation = 1.dp,
                         modifier = Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(provider.businessName, modifier = Modifier.weight(1f), color = MarketplaceNavy, fontWeight = FontWeight.SemiBold)
+                                Text(provider.businessName, modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
                                 if (provider.verificationLevel != "unverified") {
                                     AssistChip(onClick = {}, label = { Text(verificationLabel(provider.verificationLevel, hindi)) },
                                         leadingIcon = { Icon(Icons.Default.Verified, contentDescription = null) })
                                 }
                             }
                             Text(categoryLabel(provider.category, hindi) + " · " + provider.area + ", " + provider.city,
-                                color = MarketplaceTeal, fontSize = 12.sp)
+                                color = MaterialTheme.colorScheme.secondary, fontSize = 12.sp)
                             Text(String.format(java.util.Locale.US, "%.1f km · ★ %.1f (%d)",
                                 provider.distanceKm, provider.averageRating, provider.reviewCount),
-                                color = MarketplaceMuted, fontSize = 12.sp)
+                                color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
                             Text(availabilityLabel(provider.availabilityStatus, hindi),
-                                color = MarketplaceTeal, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                                color = MaterialTheme.colorScheme.secondary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                             if (provider.openingHours.isNotBlank()) Text(
                                 (if (hindi) "समय: " else "Hours: ") + provider.openingHours,
-                                color = MarketplaceMuted, fontSize = 11.sp)
-                            if (provider.description.isNotBlank()) Text(provider.description, color = MarketplaceMuted, fontSize = 12.sp)
+                                color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+                            if (provider.description.isNotBlank()) Text(provider.description, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
                             if (provider.rentalTerms.isNotBlank()) Text(
                                 (if (hindi) "किराये की शर्तें: " else "Rental terms: ") + provider.rentalTerms,
-                                color = MarketplaceMuted, fontSize = 11.sp)
+                                color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 TextButton(
                                     onClick = { loadProviderDetails(provider) },
@@ -665,7 +665,7 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
         } else if (section == "resale") {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 Text(if (showMyListings) { if (hindi) "मेरी पोस्ट" else "My posts" } else { if (hindi) "आसपास की लिस्टिंग" else "Nearby listings" },
-                    color = MarketplaceNavy, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                    color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                 if (showMyListings) TextButton(onClick = { showMyListings = false }) {
                     Text(if (hindi) "आसपास देखें" else "Browse")
                 }
@@ -680,18 +680,18 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.spacedBy(7.dp)) {
                                 Icon(Icons.Default.Storefront, contentDescription = null,
-                                    tint = MarketplaceTeal, modifier = Modifier.size(34.dp))
+                                    tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(34.dp))
                                 Text(if (showMyListings) {
                                     if (hindi) "आपकी पोस्ट अभी यहाँ नहीं हैं" else "You have no listings yet"
                                 } else {
                                     if (hindi) "अभी कोई सामान सूचीबद्ध नहीं है" else "No nearby items listed yet"
-                                }, color = MarketplaceNavy, fontWeight = FontWeight.SemiBold)
+                                }, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
                                 Text(if (showMyListings) {
                                     if (hindi) "बिक्री के लिए कोई वस्तु पोस्ट करें।" else "Post an item when you are ready to sell."
                                 } else {
                                     if (hindi) "लोकेशन प्राप्त करें और आसपास खोजें, या पहली वस्तु पोस्ट करें।"
                                     else "Use your location to search nearby, or be the first to post an item."
-                                }, color = MarketplaceMuted, fontSize = 12.sp)
+                                }, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
                                 if (!showMyListings) OutlinedButton(onClick = { loadNearby() }) {
                                     Text(if (hindi) "फिर से खोजें" else "Search again")
                                 }
@@ -700,25 +700,25 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
                     }
                 }
                 items(visibleListings, key = { it.id }) { item ->
-                    Surface(color = MarketplaceSurface, shape = RoundedCornerShape(16.dp), tonalElevation = 1.dp,
+                    Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(16.dp), tonalElevation = 1.dp,
                         modifier = Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(item.title, modifier = Modifier.weight(1f), color = MarketplaceNavy, fontWeight = FontWeight.SemiBold)
+                                Text(item.title, modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
                                 Text(when (item.listingType) {
                                     "free" -> if (hindi) "मुफ़्त" else "Free"
                                     "swap" -> if (hindi) "बदलें" else "Swap"
                                     else -> "₹" + item.priceInr.toLong()
-                                }, color = MarketplaceTeal, fontWeight = FontWeight.Bold)
+                                }, color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.Bold)
                             }
                             Text(resaleCategoryLabel(item.category, hindi) + " · " + item.area + ", " + item.city,
-                                color = MarketplaceMuted, fontSize = 12.sp)
+                                color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
                             Text((if (hindi) "स्थिति: " else "Condition: ") + conditionLabel(item.itemCondition, hindi) +
                                 " · " + String.format(java.util.Locale.US, "%.1f km", item.distanceKm),
-                                color = MarketplaceMuted, fontSize = 11.sp)
-                            if (item.description.isNotBlank()) Text(item.description, color = MarketplaceNavy, fontSize = 13.sp)
+                                color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+                            if (item.description.isNotBlank()) Text(item.description, color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp)
                             if (item.swapPreferences.isNotBlank()) Text((if (hindi) "बदलाव: " else "Swap for: ") + item.swapPreferences,
-                                color = MarketplaceMuted, fontSize = 12.sp)
+                                color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
                             if (showMyListings) {
                                 Text((if (hindi) "स्थिति: " else "Status: ") + when(item.status) {
                                     "pending" -> if (hindi) "समीक्षा में" else "Under review"
@@ -727,7 +727,7 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
                                     "sold" -> if (hindi) "बिक गया" else "Sold"
                                     "rejected" -> if (hindi) "अस्वीकृत" else "Rejected"
                                     else -> item.status
-                                }, color = MarketplaceTeal, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                }, color = MaterialTheme.colorScheme.secondary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                                 if (item.status == "active" || item.status == "reserved") {
                                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                         OutlinedButton(onClick = {
@@ -782,19 +782,19 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
                 }
             }
         } else {
-            Surface(color = MarketplaceSurface, shape = RoundedCornerShape(16.dp),
+            Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(16.dp),
                 modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Icon(Icons.Default.Explore, contentDescription = null, tint = MarketplaceTeal,
+                    Icon(Icons.Default.Explore, contentDescription = null, tint = MaterialTheme.colorScheme.secondary,
                         modifier = Modifier.size(30.dp))
                     Text(if (hindi) "अपने आसपास ज़रूरत की चीज़ खोजें" else "Find what you need nearby",
-                        color = MarketplaceNavy, fontWeight = FontWeight.SemiBold)
+                        color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
                     Text(if (hindi) "दुकानें, किराना, मेडिकल, हार्डवेयर, किराये के औज़ार, मैकेनिक, ट्यूटर, घरेलू मदद और बहुत कुछ खोजें।"
                         else "Explore shops, groceries, pharmacies, hardware, tool rentals, mechanics, tutors, household help and more.",
-                        color = MarketplaceMuted, fontSize = 13.sp)
+                        color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
                     Text(if (hindi) "परिणाम मैप्स में खुलेंगे; Aas Paas की अपनी सत्यापित दुकान और किराया डायरेक्टरी अगले चरण में जोड़ी जाएगी।"
                         else "Results open in Maps. Aas Paas's own moderated shop and rental directory is a planned next step.",
-                        color = MarketplaceMuted, fontSize = 11.sp)
+                        color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
                 }
             }
         }
@@ -804,7 +804,7 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
         selectedProvider?.let { provider ->
             AlertDialog(
                 onDismissRequest = { showProviderDetails = false },
-                title = { Text(provider.businessName, color = MarketplaceNavy, fontWeight = FontWeight.Bold) },
+                title = { Text(provider.businessName, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold) },
                 text = {
                     Column(
                         Modifier.fillMaxWidth().heightIn(max = 440.dp).verticalScroll(rememberScrollState()),
@@ -812,34 +812,34 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
                     ) {
                         Text(
                             categoryLabel(provider.category, hindi) + " · " + provider.area + ", " + provider.city,
-                            color = MarketplaceTeal,
+                            color = MaterialTheme.colorScheme.secondary,
                             fontSize = 12.sp
                         )
                         Text(availabilityLabel(provider.availabilityStatus, hindi),
-                            color = MarketplaceTeal, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                            color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
                         if (provider.openingHours.isNotBlank()) Text(
                             (if (hindi) "खुलने का समय: " else "Opening hours: ") + provider.openingHours,
-                            color = MarketplaceMuted, fontSize = 12.sp)
+                            color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
                         if (provider.rentalTerms.isNotBlank()) Text(
                             (if (hindi) "किराये की शर्तें: " else "Rental terms: ") + provider.rentalTerms,
-                            color = MarketplaceMuted, fontSize = 12.sp)
+                            color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
                         if (provider.description.isNotBlank()) Text(provider.description,
-                            color = MarketplaceNavy, fontSize = 12.sp)
+                            color = MaterialTheme.colorScheme.onSurface, fontSize = 12.sp)
                         Text(
                             String.format(java.util.Locale.US, "★ %.1f (%d)", provider.averageRating, provider.reviewCount),
-                            color = MarketplaceMuted,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             fontSize = 13.sp
                         )
                         HorizontalDivider()
                         Text(if (hindi) "अनुमानित सेवा दरें" else "Indicative service rates",
-                            color = MarketplaceNavy, fontWeight = FontWeight.SemiBold)
+                            color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
                         if (providerDetailsBusy && providerRates.isEmpty() && providerReviews.isEmpty()) {
                             LinearProgressIndicator(Modifier.fillMaxWidth())
                         } else if (providerRates.isEmpty()) {
                             Text(
                                 if (hindi) "अभी कोई दर सूची उपलब्ध नहीं है। काम शुरू करने से पहले सेवा प्रदाता से कीमत की पुष्टि करें।"
                                 else "No rate card is available yet. Confirm the price with the provider before work begins.",
-                                color = MarketplaceMuted, fontSize = 12.sp
+                                color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp
                             )
                         } else {
                             providerRates.forEach { rate ->
@@ -847,43 +847,43 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
                                     Column(Modifier.fillMaxWidth().padding(10.dp)) {
                                         Row(verticalAlignment = Alignment.CenterVertically) {
                                             Text(rate.serviceName, modifier = Modifier.weight(1f),
-                                                color = MarketplaceNavy, fontWeight = FontWeight.Medium)
+                                                color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Medium)
                                             Text(
                                                 if (rate.minRate == rate.maxRate) "₹${rate.minRate.toLong()}"
                                                 else "₹${rate.minRate.toLong()}–₹${rate.maxRate.toLong()}",
-                                                color = MarketplaceTeal, fontWeight = FontWeight.Bold
+                                                color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.Bold
                                             )
                                         }
-                                        Text(rate.rateUnit, color = MarketplaceMuted, fontSize = 11.sp)
-                                        if (rate.notes.isNotBlank()) Text(rate.notes, color = MarketplaceMuted, fontSize = 11.sp)
+                                        Text(rate.rateUnit, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+                                        if (rate.notes.isNotBlank()) Text(rate.notes, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
                                     }
                                 }
                             }
                         }
                         HorizontalDivider()
                         Text(if (hindi) "ग्राहक समीक्षाएँ" else "Community reviews",
-                            color = MarketplaceNavy, fontWeight = FontWeight.SemiBold)
+                            color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
                         if (providerReviews.isEmpty()) {
                             Text(if (hindi) "अभी कोई समीक्षा नहीं है।" else "No reviews yet.",
-                                color = MarketplaceMuted, fontSize = 12.sp)
+                                color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
                         } else {
                             providerReviews.forEach { review ->
                                 Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                     Text("★".repeat(review.rating.coerceIn(1, 5)),
                                         color = Color(0xFFB7791F), fontWeight = FontWeight.SemiBold)
                                     if (review.reviewText.isNotBlank()) Text(review.reviewText,
-                                        color = MarketplaceNavy, fontSize = 12.sp)
-                                    Text(review.createdAt.take(10), color = MarketplaceMuted, fontSize = 10.sp)
+                                        color = MaterialTheme.colorScheme.onSurface, fontSize = 12.sp)
+                                    Text(review.createdAt.take(10), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
                                 }
                             }
                         }
                         HorizontalDivider()
                         Text(if (hindi) "अपना अनुभव साझा करें" else "Share your experience",
-                            color = MarketplaceNavy, fontWeight = FontWeight.SemiBold)
+                            color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
                         if (session == null) {
                             Text(if (hindi) "समीक्षा देने के लिए मोबाइल OTP से साइन इन करें।"
                                 else "Sign in with phone OTP to submit a review.",
-                                color = MarketplaceMuted, fontSize = 12.sp)
+                                color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
                         } else {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
@@ -953,7 +953,7 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(if (hindi) "पोस्ट करने और विक्रेता से संपर्क करने के लिए OTP से साइन इन करें।"
-                        else "Sign in with a one-time code to post an item or contact a seller.", color = MarketplaceMuted, fontSize = 12.sp)
+                        else "Sign in with a one-time code to post an item or contact a seller.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
                     OutlinedTextField(value = phoneDraft, onValueChange = { phoneDraft = it.filter { c -> c.isDigit() || c == '+' }.take(16) },
                         label = { Text(if (hindi) "मोबाइल नंबर (+91 सहित)" else "Phone number (include +91)") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone), singleLine = true)
@@ -1227,7 +1227,7 @@ private fun CreateNeighborhoodListingDialog(
                     enabled = false)
                 Text(if (hindi) "लिस्टिंग पर यही OTP-सत्यापित नंबर दिखाया जाएगा।"
                     else "This OTP-verified number will be used for seller contact.",
-                    color = MarketplaceMuted, fontSize = 11.sp)
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
                 OutlinedTextField(value = city, onValueChange = { city = it.take(80) },
                     label = { Text(if (hindi) "शहर" else "City") }, singleLine = true)
                 OutlinedTextField(value = area, onValueChange = { area = it.take(100) },
@@ -1459,7 +1459,7 @@ private fun ProviderRegistrationDialog(
                 Text(if (hindi) "आपका आवेदन समीक्षा के बाद ही सार्वजनिक होगा।"
 
                     else "Your application will become public only after moderation.",
-                    color = MarketplaceMuted, fontSize = 11.sp)
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
             }
         },
         confirmButton = {
