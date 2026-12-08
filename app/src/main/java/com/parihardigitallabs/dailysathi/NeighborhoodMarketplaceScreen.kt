@@ -56,11 +56,11 @@ private fun matchesDiscoveryQuery(query: String, fields: List<String>): Boolean 
 }
 
 @Composable
-internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = Modifier) {
+internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = Modifier, initialSection: String = "repair") {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val api = remember { MarketplaceApi() }
-    var section by remember { mutableStateOf("repair") }
+    var section by remember(initialSection) { mutableStateOf(initialSection) }
     var radius by remember { mutableIntStateOf(3) }
     var category by remember { mutableStateOf("All") }
     var availabilityFilter by remember { mutableStateOf("all") }
@@ -257,19 +257,7 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
             else "Discover nearby shops, services, everyday help and neighbourhood listings.",
             color = MarketplaceMuted, fontSize = 13.sp)
         Spacer(Modifier.height(14.dp))
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(selected = section == "explore", onClick = { section = "explore"; category = "All" },
-                label = { Text(if (hindi) "आसपास खोजें" else "Explore nearby") },
-                leadingIcon = { Icon(Icons.Default.Explore, contentDescription = null) })
-            FilterChip(selected = section == "repair", onClick = { section = "repair"; category = "All" },
-                label = { Text(if (hindi) "सेवाएँ और मरम्मत" else "Services & repair") },
-                leadingIcon = { Icon(Icons.Default.Handyman, contentDescription = null) })
-            FilterChip(selected = section == "resale", onClick = { section = "resale"; category = "All" },
-                label = { Text(if (hindi) "नया और पुराना सामान" else "New & pre-owned") },
-                leadingIcon = { Icon(Icons.Default.Storefront, contentDescription = null) })
-        }
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(4.dp))
         Surface(color = MarketplaceSurface, shape = RoundedCornerShape(18.dp), tonalElevation = 1.dp,
             modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
