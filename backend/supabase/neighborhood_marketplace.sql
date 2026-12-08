@@ -13,7 +13,8 @@ alter table public.service_providers
         'Mechanic','Mobile repair','Computer repair','Cleaning service',
         'Pest control','Gardener','Tutor','Cook','Babysitter','Elder care',
         'Delivery service','Tailor','Beauty & Salon','Photographer',
-        'Event services','Other'
+        'Event services','Local shop','Grocery shop','Pharmacy','Hardware store',
+        'Mobile shop','Restaurant','Tool rental','Equipment rental','Vehicle rental','Other'
     ));
 
 alter table public.service_providers
