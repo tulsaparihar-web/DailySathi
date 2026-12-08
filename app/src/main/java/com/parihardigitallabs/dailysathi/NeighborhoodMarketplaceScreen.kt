@@ -251,11 +251,19 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
     }
 
     Column(modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 14.dp)) {
-        Text(if (hindi) "आस-पास का मार्केटप्लेस" else "Neighbourhood marketplace",
-            color = MarketplaceNavy, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-        Text(if (hindi) "स्थानीय दुकानें, सेवाएँ, मदद और पड़ोस की लिस्टिंग खोजें।"
-            else "Discover nearby shops, services, everyday help and neighbourhood listings.",
-            color = MarketplaceMuted, fontSize = 13.sp)
+        Text(when (section) {
+            "repair" -> if (hindi) "मरम्मत और स्थानीय सेवाएँ" else "Repair & local services"
+            "resale" -> if (hindi) "आस-पास खरीदें और बेचें" else "Buy & sell nearby"
+            else -> if (hindi) "आस-पास का मार्केटप्लेस" else "Neighbourhood marketplace"
+        }, color = MarketplaceNavy, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+        Text(when (section) {
+            "repair" -> if (hindi) "अपने क्षेत्र के भरोसेमंद कारीगर और सेवा प्रदाता खोजें।"
+                else "Find local professionals for everyday repairs and services."
+            "resale" -> if (hindi) "पड़ोस में इस्तेमाल किया हुआ सामान खरीदें या बेचें।"
+                else "Discover pre-owned items or list something to sell in your neighbourhood."
+            else -> if (hindi) "स्थानीय दुकानें, सेवाएँ और पड़ोस की लिस्टिंग खोजें।"
+                else "Discover local shops, services and neighbourhood listings."
+        }, color = MarketplaceMuted, fontSize = 13.sp)
         Spacer(Modifier.height(14.dp))
         Spacer(Modifier.height(4.dp))
         Surface(color = MarketplaceSurface, shape = RoundedCornerShape(18.dp), tonalElevation = 1.dp,
