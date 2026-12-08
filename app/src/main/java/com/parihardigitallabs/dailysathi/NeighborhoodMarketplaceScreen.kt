@@ -47,6 +47,14 @@ private val resaleCategories = listOf(
     "Vehicles & Parts", "Other"
 )
 
+private fun matchesDiscoveryQuery(query: String, fields: List<String>): Boolean {
+    val ignored = setOf("need", "find", "near", "nearby", "me", "a", "an", "the", "for", "please", "want", "looking", "in", "my", "around")
+    val terms = query.lowercase().split(Regex("\\s+")).filter { it.length > 1 && it !in ignored }
+    if (terms.isEmpty()) return true
+    val searchable = fields.joinToString(" ").lowercase()
+    return terms.any { searchable.contains(it) }
+}
+
 @Composable
 internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = Modifier) {
     val context = LocalContext.current
@@ -280,7 +288,7 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
                             label = { Text(if (hindi) "क्या चाहिए? दुकान, सामान, किराया, मदद..." else "What do you need? Shop, item, rental, help...") },
                             leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) })
                         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            listOf("Grocery shop", "Pharmacy", "Hardware store", "Mobile shop", "Tool rental", "Mechanic", "Tutor", "House help", "Restaurant", "Pet care").forEach { value ->
+                            listOf("Grocery shop", "Pharmacy", "Hardware store", "Mobile shop", "Tool rental", "Equipment rental", "Vehicle rental", "Local shop", "Mechanic", "Tutor", "House help", "Restaurant", "Pet care").forEach { value ->
                                 FilterChip(selected = exploreQuery == value, onClick = { exploreQuery = value },
                                     label = { Text(if (hindi) when(value) {
                                         "Grocery shop" -> "किराना"
@@ -288,6 +296,9 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
                                         "Hardware store" -> "हार्डवेयर"
                                         "Mobile shop" -> "मोबाइल दुकान"
                                         "Tool rental" -> "औज़ार किराया"
+                                        "Equipment rental" -> "उपकरण किराया"
+                                        "Vehicle rental" -> "वाहन किराया"
+                                        "Local shop" -> "स्थानीय दुकान"
                                         "Mechanic" -> "मैकेनिक"
                                         "Tutor" -> "ट्यूटर"
                                         "House help" -> "घरेलू मदद"
@@ -341,12 +352,10 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
         if (section == "explore") {
             val query = exploreQuery.trim()
             val matchingProviders = repairProviders.filter { provider ->
-                query.isBlank() || listOf(provider.businessName, provider.category, provider.area, provider.city, provider.description)
-                    .any { it.contains(query, ignoreCase = true) }
+                query.isBlank() || matchesDiscoveryQuery(query, listOf(provider.businessName, provider.category, provider.area, provider.city, provider.description))
             }
             val matchingListings = listings.filter { item ->
-                query.isBlank() || listOf(item.title, item.description, item.category, item.area, item.city, item.listingType)
-                    .any { it.contains(query, ignoreCase = true) }
+                query.isBlank() || matchesDiscoveryQuery(query, listOf(item.title, item.description, item.category, item.area, item.city, item.listingType))
             }
             Text(if (hindi) "स्थानीय सेवाएँ और दुकानें" else "Local services and shops",
                 color = MarketplaceNavy, fontWeight = FontWeight.SemiBold)
