@@ -80,6 +80,12 @@ create policy "Signed-in users can report service providers"
     on public.service_provider_reports for insert to authenticated
     with check (reporter_id = auth.uid());
 
+-- Only trusted Supabase app_metadata admins can inspect provider reports.
+drop policy if exists "Admins can review service provider reports" on public.service_provider_reports;
+create policy "Admins can review service provider reports"
+    on public.service_provider_reports for select to authenticated
+    using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
+
 create table if not exists public.service_provider_reviews (
     id uuid primary key default gen_random_uuid(),
     provider_id uuid not null references public.service_providers(id) on delete cascade,
@@ -182,6 +188,11 @@ create policy "Users can update their own listings"
 drop policy if exists "Users can delete their own listings" on public.neighborhood_listings;
 create policy "Users can delete their own listings"
     on public.neighborhood_listings for delete to authenticated using (seller_id = auth.uid());
+drop policy if exists "Admins can moderate neighborhood listings" on public.neighborhood_listings;
+create policy "Admins can moderate neighborhood listings"
+    on public.neighborhood_listings for all to authenticated
+    using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin')
+    with check ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
 
 create table if not exists public.neighborhood_listing_locations (
     listing_id uuid primary key references public.neighborhood_listings(id) on delete cascade,
@@ -204,6 +215,12 @@ drop policy if exists "Signed-in users can report listings" on public.neighborho
 create policy "Signed-in users can report listings"
     on public.neighborhood_listing_reports for insert to authenticated
     with check (reporter_id = auth.uid());
+
+-- Keep reports private; only trusted admins can read them for moderation.
+drop policy if exists "Admins can review neighborhood listing reports" on public.neighborhood_listing_reports;
+create policy "Admins can review neighborhood listing reports"
+    on public.neighborhood_listing_reports for select to authenticated
+    using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
 
 drop function if exists public.find_nearby_service_providers(double precision,double precision,double precision,text);
 
