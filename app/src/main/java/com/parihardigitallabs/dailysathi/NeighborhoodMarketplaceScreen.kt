@@ -151,19 +151,8 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
         val current = location
         val selectedSection = section
         showMyListings = false
-        if (selectedSection == "explore") {
-            if (current == null) {
-                message = if (hindi) "आसपास खोजने के लिए पहले लोकेशन प्राप्त करें।" else "Get your location first to search nearby."
-                return
-            }
-            if (exploreQuery.isBlank()) {
-                message = if (hindi) "क्या खोजना चाहते हैं, लिखें या कोई श्रेणी चुनें।" else "Enter what you need or choose a category."
-                return
-            }
-            val search = exploreQuery.trim() + " near " + current.latitude + "," + current.longitude
-            val url = "https://www.google.com/maps/search/?api=1&query=" + Uri.encode(search)
-            runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
-                .onFailure { message = if (hindi) "मैप्स नहीं खुल सके। कृपया फिर कोशिश करें।" else "Maps could not be opened. Please try again." }
+        if (selectedSection == "explore" && exploreQuery.isBlank()) {
+            message = if (hindi) "क्या खोजना चाहते हैं, लिखें या कोई श्रेणी चुनें।" else "Enter what you need or choose a category."
             return
         }
         if (!api.isConfigured) {
@@ -180,23 +169,45 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
         message = null
         scope.launch {
             runCatching {
-                if (selectedSection == "repair") {
-                    api.listNearbyRepairProviders(current.latitude, current.longitude, radius.toDouble(),
-                        category.takeIf { it != "All" })
-                } else {
-                    api.listNearbyListings(current.latitude, current.longitude, radius.toDouble(),
-                        category.takeIf { it != "All" })
+                when (selectedSection) {
+                    "repair" -> {
+                        repairProviders = api.listNearbyRepairProviders(current.latitude, current.longitude, radius.toDouble(),
+                            category.takeIf { it != "All" })
+                        listings = emptyList()
+                    }
+                    "resale" -> {
+                        listings = api.listNearbyListings(current.latitude, current.longitude, radius.toDouble(),
+                            category.takeIf { it != "All" })
+                        repairProviders = emptyList()
+                    }
+                    else -> {
+                        // Unified native discovery: query approved local providers and active
+                        // neighbourhood goods listings from the same bounded radius.
+                        val providers = api.listNearbyRepairProviders(current.latitude, current.longitude, radius.toDouble())
+                        val goods = api.listNearbyListings(current.latitude, current.longitude, radius.toDouble())
+                        repairProviders = providers
+                        listings = goods
+                    }
                 }
-            }.onSuccess { result ->
-                if (selectedSection == "repair") {
-                    @Suppress("UNCHECKED_CAST")
-                    repairProviders = result as List<NearbyRepairProvider>
-                } else {
-                    @Suppress("UNCHECKED_CAST")
-                    listings = result as List<NeighborhoodListing>
+            }.onSuccess {
+                val query = exploreQuery.trim()
+                if (selectedSection == "explore" && query.isNotBlank()) {
+                    val providerMatches = repairProviders.filter {
+                        listOf(it.businessName, it.category, it.area, it.city, it.description)
+                            .any { value -> value.contains(query, ignoreCase = true) }
+                    }
+                    val listingMatches = listings.filter {
+                        listOf(it.title, it.description, it.category, it.area, it.city, it.listingType)
+                            .any { value -> value.contains(query, ignoreCase = true) }
+                    }
+                    if (providerMatches.isEmpty() && listingMatches.isEmpty()) {
+                        message = if (hindi) "इस दायरे में इस खोज से मेल खाने वाले परिणाम नहीं मिले।"
+                            else "No matching local results found in this radius."
+                    }
+                } else if (repairProviders.isEmpty() && listings.isEmpty()) {
+                    message = if (hindi) "इस दायरे में अभी कोई लिस्टिंग नहीं मिली।"
+                        else "No listings found in this radius yet."
                 }
-                if (result.isEmpty()) message = if (hindi) "इस दायरे में अभी कोई लिस्टिंग नहीं मिली।"
-                    else "No listings found in this radius yet."
             }.onFailure {
                 message = it.message ?: if (hindi) "डेटा लोड नहीं हो सका।" else "Unable to load marketplace results."
             }
@@ -207,8 +218,8 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
     Column(modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 14.dp)) {
         Text(if (hindi) "आस-पास का मार्केटप्लेस" else "Neighbourhood marketplace",
             color = MarketplaceNavy, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-        Text(if (hindi) "स्थानीय सेवाएँ और पड़ोस में खरीदें, बेचें या बदलें।"
-            else "Find local help or buy, sell and swap with your neighbours.",
+        Text(if (hindi) "स्थानीय दुकानें, सेवाएँ, मदद और पड़ोस की लिस्टिंग खोजें।"
+            else "Discover nearby shops, services, everyday help and neighbourhood listings.",
             color = MarketplaceMuted, fontSize = 13.sp)
         Spacer(Modifier.height(14.dp))
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
@@ -252,7 +263,7 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
                 }
                 when (section) {
                     "repair" -> Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        listOf("All", "Electrician", "Plumber", "Mason", "Carpenter", "Painter", "AC repair", "Appliance repair", "Mechanic", "Mobile repair", "Computer repair", "Cleaning service", "Pest control", "Gardener", "Tutor", "Cook", "Babysitter", "Elder care", "Delivery service", "Tailor", "Beauty & Salon", "Photographer", "Event services", "Other").forEach { value ->
+                        listOf("All", "Electrician", "Plumber", "Mason", "Carpenter", "Painter", "AC repair", "Appliance repair", "Mechanic", "Mobile repair", "Computer repair", "Cleaning service", "Pest control", "Gardener", "Tutor", "Cook", "Babysitter", "Elder care", "Delivery service", "Tailor", "Beauty & Salon", "Photographer", "Event services", "Local shop", "Grocery shop", "Pharmacy", "Hardware store", "Mobile shop", "Restaurant", "Tool rental", "Equipment rental", "Vehicle rental", "Other").forEach { value ->
                             FilterChip(selected = category == value, onClick = { category = value },
                                 label = { Text(categoryLabel(value, hindi)) })
                         }
@@ -285,7 +296,8 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
                                     } else value) })
                             }
                         }
-                        Text(if (hindi) "यह खोज आसपास के उपलब्ध मैप/व्यवसाय परिणामों में खुलेगी।" else "This opens nearby map and business results for your search.",
+                        Text(if (hindi) "परिणाम Aas Paas की स्वीकृत स्थानीय डायरेक्टरी और सक्रिय लिस्टिंग से आएँगे।"
+                            else "Results come from Aas Paas approved local providers and active neighbourhood listings.",
                             color = MarketplaceMuted, fontSize = 11.sp)
                     }
                 }
@@ -326,7 +338,104 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
             }
         }
         Spacer(Modifier.height(10.dp))
-        if (section == "repair") {
+        if (section == "explore") {
+            val query = exploreQuery.trim()
+            val matchingProviders = repairProviders.filter { provider ->
+                query.isBlank() || listOf(provider.businessName, provider.category, provider.area, provider.city, provider.description)
+                    .any { it.contains(query, ignoreCase = true) }
+            }
+            val matchingListings = listings.filter { item ->
+                query.isBlank() || listOf(item.title, item.description, item.category, item.area, item.city, item.listingType)
+                    .any { it.contains(query, ignoreCase = true) }
+            }
+            Text(if (hindi) "स्थानीय सेवाएँ और दुकानें" else "Local services and shops",
+                color = MarketplaceNavy, fontWeight = FontWeight.SemiBold)
+            if (matchingProviders.isEmpty() && matchingListings.isEmpty() && !loading) {
+                Text(if (hindi) "खोज शुरू करने पर आसपास के परिणाम यहाँ दिखेंगे।" else "Run a search to see nearby results here.",
+                    color = MarketplaceMuted, fontSize = 12.sp)
+            }
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(9.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
+                items(matchingProviders, key = { "provider-" + it.id }) { provider ->
+                    Surface(color = MarketplaceSurface, shape = RoundedCornerShape(16.dp), tonalElevation = 1.dp,
+                        modifier = Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(13.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(provider.businessName, modifier = Modifier.weight(1f), color = MarketplaceNavy, fontWeight = FontWeight.SemiBold)
+                                if (provider.verificationLevel != "unverified") {
+                                    AssistChip(onClick = {}, label = { Text(verificationLabel(provider.verificationLevel, hindi)) },
+                                        leadingIcon = { Icon(Icons.Default.Verified, contentDescription = null) })
+                                }
+                            }
+                            Text(categoryLabel(provider.category, hindi) + " · " + provider.area + ", " + provider.city,
+                                color = MarketplaceTeal, fontSize = 12.sp)
+                            Text(String.format(java.util.Locale.US, "%.1f km away", provider.distanceKm),
+                                color = MarketplaceMuted, fontSize = 11.sp)
+                            if (provider.description.isNotBlank()) Text(provider.description, color = MarketplaceMuted, fontSize = 12.sp)
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                OutlinedButton(onClick = { context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + provider.phone))) },
+                                    modifier = Modifier.weight(1f)) {
+                                    Icon(Icons.Default.Call, contentDescription = null)
+                                    Spacer(Modifier.width(5.dp))
+                                    Text(if (hindi) "कॉल" else "Call")
+                                }
+                                OutlinedButton(onClick = {
+                                    val digits = provider.phone.filter { it.isDigit() }
+                                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/$digits")))
+                                }, modifier = Modifier.weight(1f)) {
+                                    Icon(Icons.Default.Chat, contentDescription = null)
+                                    Spacer(Modifier.width(5.dp))
+                                    Text("WhatsApp")
+                                }
+                            }
+                        }
+                    }
+                }
+                if (matchingListings.isNotEmpty()) {
+                    item {
+                        Text(if (hindi) "आसपास का सामान" else "Nearby goods",
+                            color = MarketplaceNavy, fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.padding(top = 5.dp))
+                    }
+                }
+                items(matchingListings, key = { "listing-" + it.id }) { item ->
+                    Surface(color = MarketplaceSurface, shape = RoundedCornerShape(16.dp), tonalElevation = 1.dp,
+                        modifier = Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(13.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(item.title, modifier = Modifier.weight(1f), color = MarketplaceNavy, fontWeight = FontWeight.SemiBold)
+                                Text(when (item.listingType) {
+                                    "free" -> if (hindi) "मुफ़्त" else "Free"
+                                    "swap" -> if (hindi) "बदलें" else "Swap"
+                                    else -> "₹" + item.priceInr.toLong()
+                                }, color = MarketplaceTeal, fontWeight = FontWeight.Bold)
+                            }
+                            Text(resaleCategoryLabel(item.category, hindi) + " · " + item.area + ", " + item.city,
+                                color = MarketplaceMuted, fontSize = 12.sp)
+                            Text(String.format(java.util.Locale.US, "%.1f km", item.distanceKm),
+                                color = MarketplaceMuted, fontSize = 11.sp)
+                            if (item.description.isNotBlank()) Text(item.description, color = MarketplaceMuted, fontSize = 12.sp)
+                            Button(onClick = {
+                                if (session == null) { pendingContactId = item.id; authPurpose = "contact"; showPhoneDialog = true }
+                                else {
+                                    contactBusyId = item.id
+                                    scope.launch {
+                                        runCatching { api.getNeighborhoodListingContact(session!!, item.id) }
+                                            .onSuccess { phone -> context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$phone"))) }
+                                            .onFailure { message = it.message ?: "Unable to retrieve seller contact." }
+                                        contactBusyId = null
+                                    }
+                                }
+                            }, modifier = Modifier.fillMaxWidth(), enabled = contactBusyId != item.id) {
+                                Icon(Icons.Default.Call, contentDescription = null)
+                                Spacer(Modifier.width(5.dp))
+                                Text(if (contactBusyId == item.id) (if (hindi) "प्रतीक्षा..." else "Please wait")
+                                    else if (hindi) "विक्रेता से संपर्क" else "Contact seller")
+                            }
+                        }
+                    }
+                }
+            }
+        } else if (section == "repair") {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 Text(if (hindi) "स्थानीय सेवा प्रदाता" else "Local service providers",
                     color = MarketplaceNavy, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
@@ -902,6 +1011,15 @@ private fun categoryLabel(value: String, hindi: Boolean): String = if (!hindi) v
     "Beauty & Salon" -> "ब्यूटी और सैलून"
     "Photographer" -> "फ़ोटोग्राफ़र"
     "Event services" -> "कार्यक्रम सेवाएँ"
+    "Local shop" -> "स्थानीय दुकान"
+    "Grocery shop" -> "किराना दुकान"
+    "Pharmacy" -> "मेडिकल स्टोर"
+    "Hardware store" -> "हार्डवेयर दुकान"
+    "Mobile shop" -> "मोबाइल दुकान"
+    "Restaurant" -> "रेस्टोरेंट"
+    "Tool rental" -> "औज़ार किराया"
+    "Equipment rental" -> "उपकरण किराया"
+    "Vehicle rental" -> "वाहन किराया"
     "Other" -> "अन्य"
     else -> value
 }
@@ -1004,7 +1122,8 @@ private fun ProviderRegistrationDialog(
         "Mechanic", "Mobile repair", "Computer repair", "Cleaning service",
         "Pest control", "Gardener", "Tutor", "Cook", "Babysitter", "Elder care",
         "Delivery service", "Tailor", "Beauty & Salon", "Photographer",
-        "Event services", "Other"
+        "Event services", "Local shop", "Grocery shop", "Pharmacy", "Hardware store",
+        "Mobile shop", "Restaurant", "Tool rental", "Equipment rental", "Vehicle rental", "Other"
     )
     var business by remember { mutableStateOf("") }
     var category by remember { mutableStateOf(services.first()) }
