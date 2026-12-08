@@ -75,6 +75,9 @@ jobs:
             if not (select relrowsecurity from pg_class where oid = 'public.neighborhood_listing_reports'::regclass) then
               raise exception 'RLS is not enabled on neighborhood_listing_reports';
             end if;
+            if not (select relrowsecurity from pg_class where oid = 'public.service_provider_reports'::regclass) then
+              raise exception 'RLS is not enabled on service_provider_reports';
+            end if;
             if to_regprocedure('public.create_neighborhood_listing(text,text,text,text,text,numeric,text,text,text,text,double precision,double precision)') is null then
               raise exception 'create_neighborhood_listing RPC is missing';
             end if;
