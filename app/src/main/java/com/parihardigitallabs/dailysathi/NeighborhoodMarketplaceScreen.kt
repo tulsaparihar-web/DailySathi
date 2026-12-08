@@ -341,36 +341,6 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
                         }
                     }
                 }
-                    else -> {
-                        OutlinedTextField(value = exploreQuery, onValueChange = { exploreQuery = it.take(100) },
-                            modifier = Modifier.fillMaxWidth(), singleLine = true,
-                            label = { Text(if (hindi) "क्या चाहिए? दुकान, सामान, किराया, मदद..." else "What do you need? Shop, item, rental, help...") },
-                            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) })
-                        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            listOf("Grocery shop", "Pharmacy", "Hardware store", "Mobile shop", "Tool rental", "Equipment rental", "Vehicle rental", "Local shop", "Mechanic", "Tutor", "House help", "Restaurant", "Pet care").forEach { value ->
-                                FilterChip(selected = exploreQuery == value, onClick = { exploreQuery = value },
-                                    label = { Text(if (hindi) when(value) {
-                                        "Grocery shop" -> "किराना"
-                                        "Pharmacy" -> "मेडिकल"
-                                        "Hardware store" -> "हार्डवेयर"
-                                        "Mobile shop" -> "मोबाइल दुकान"
-                                        "Tool rental" -> "औज़ार किराया"
-                                        "Equipment rental" -> "उपकरण किराया"
-                                        "Vehicle rental" -> "वाहन किराया"
-                                        "Local shop" -> "स्थानीय दुकान"
-                                        "Mechanic" -> "मैकेनिक"
-                                        "Tutor" -> "ट्यूटर"
-                                        "House help" -> "घरेलू मदद"
-                                        "Restaurant" -> "रेस्टोरेंट"
-                                        else -> "पशु देखभाल"
-                                    } else value) })
-                            }
-                        }
-                        Text(if (hindi) "परिणाम Aas Paas की स्वीकृत स्थानीय डायरेक्टरी और सक्रिय लिस्टिंग से आएँगे।"
-                            else "Results come from Aas Paas approved local providers and active neighbourhood listings.",
-                            color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
-                    }
-                }
                 if (section == "repair") {
                     TextButton(onClick = { showAvailabilityFilters = !showAvailabilityFilters },
                         contentPadding = PaddingValues(horizontal = 0.dp, vertical = 0.dp)) {
@@ -784,22 +754,6 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
                             }
                         }
                     }
-                }
-            }
-        } else {
-            Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(16.dp),
-                modifier = Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Icon(Icons.Default.Explore, contentDescription = null, tint = MaterialTheme.colorScheme.secondary,
-                        modifier = Modifier.size(30.dp))
-                    Text(if (hindi) "अपने आसपास ज़रूरत की चीज़ खोजें" else "Find what you need nearby",
-                        color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
-                    Text(if (hindi) "दुकानें, किराना, मेडिकल, हार्डवेयर, किराये के औज़ार, मैकेनिक, ट्यूटर, घरेलू मदद और बहुत कुछ खोजें।"
-                        else "Explore shops, groceries, pharmacies, hardware, tool rentals, mechanics, tutors, household help and more.",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
-                    Text(if (hindi) "परिणाम मैप्स में खुलेंगे; Aas Paas की अपनी सत्यापित दुकान और किराया डायरेक्टरी अगले चरण में जोड़ी जाएगी।"
-                        else "Results open in Maps. Aas Paas's own moderated shop and rental directory is a planned next step.",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
                 }
             }
         }
