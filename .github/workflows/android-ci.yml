@@ -51,16 +51,32 @@ jobs:
         env:
           ANDROID_I_WANT_MY_TCG: 'yes'
         with:
-          # Use a lighter API image: TCG software emulation on GitHub runners
-          # could not finish booting the API 35 image within the action timeout.
+          # API 30 keeps software-emulator requirements modest on hosted runners.
           api-level: 30
           target: google_apis
           arch: x86_64
           profile: pixel_2
           emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect
-          disable-animations: true
-          script: gradle --no-daemon connectedDebugAndroidTest
+          # Avoid the action's one-shot animation-setting ADB call: it hit a
+          # transient Broken pipe after the emulator had finished booting.
+          # Wait for ADB and Android boot explicitly in the script instead.
+          disable-animations: false
+          script: |
+            adb wait-for-device
+            for attempt in $(seq 1 30); do
+              if [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; then
+                break
+              fi
+              sleep 5
+            done
+            if [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" != "1" ]; then
+              echo "Android emulator did not finish booting."
+              adb devices -l
+              exit 1
+            fi
+            gradle --no-daemon connectedDebugAndroidTest
       - name: Upload debug APK
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: DailySathi-debug-apk
