@@ -51,11 +51,13 @@ jobs:
         env:
           ANDROID_I_WANT_MY_TCG: 'yes'
         with:
-          api-level: 35
+          # Use a lighter API image: TCG software emulation on GitHub runners
+          # could not finish booting the API 35 image within the action timeout.
+          api-level: 30
           target: google_apis
           arch: x86_64
           profile: pixel_2
-          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect
+          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect
           disable-animations: true
           script: gradle --no-daemon connectedDebugAndroidTest
       - name: Upload debug APK
