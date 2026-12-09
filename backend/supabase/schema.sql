@@ -11,7 +11,7 @@ create table if not exists public.service_providers (
         'House cleaner / Helper','AC repair','Appliance repair','Driver'
     )),
     contact_name text not null check (char_length(trim(contact_name)) between 2 and 80),
-    phone text not null check (phone ~ '^\+?[0-9]{10,15}),
+    phone text not null check (phone ~ '^\+?[0-9]{10,15}$'),
     whatsapp_phone text,
     city text not null check (char_length(trim(city)) between 2 and 80),
     area text not null check (char_length(trim(area)) between 2 and 100),
