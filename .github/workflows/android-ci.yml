@@ -64,6 +64,8 @@ jobs:
           script: |
             adb wait-for-device
             adb shell 'until [ "$(getprop sys.boot_completed)" = "1" ]; do sleep 5; done'
+            adb shell 'i=0; while [ "$i" -lt 60 ]; do if service check package 2>/dev/null | grep -q found; then echo "Android package service is ready."; exit 0; fi; i=$((i+1)); sleep 5; done; echo "Package service did not become available."; echo "--- Android properties ---"; getprop; echo "--- Android processes ---"; ps -A; exit 1' || { adb logcat -b all -d -t 3000; exit 1; }
+            adb shell 'service check settings'
             gradle --no-daemon connectedDebugAndroidTest
       - name: Upload debug APK
         if: success()
