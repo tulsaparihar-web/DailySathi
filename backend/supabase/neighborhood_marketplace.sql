@@ -656,3 +656,24 @@ begin
 end;
 $$;
 grant execute on function public.set_neighborhood_listing_status(uuid,text) to authenticated;
+
+-- Restrict SECURITY DEFINER functions to the roles that intentionally use them.
+-- PostgreSQL grants EXECUTE to PUBLIC by default; explicit role grants below
+-- must not leave privileged RPCs callable through inherited PUBLIC privileges.
+revoke execute on function public.refresh_service_provider_rating() from public, anon, authenticated;
+revoke execute on function public.find_nearby_service_providers(double precision,double precision,double precision,text) from public;
+revoke execute on function public.find_nearby_neighborhood_listings(double precision,double precision,double precision,text) from public;
+revoke execute on function public.create_neighborhood_listing(text,text,text,text,text,numeric,text,text,text,text,double precision,double precision) from public, anon;
+revoke execute on function public.set_neighborhood_service_location(uuid,double precision,double precision) from public, anon;
+revoke execute on function public.get_service_provider_reviews(uuid) from public;
+revoke execute on function public.get_neighborhood_listing_contact(uuid) from public, anon;
+revoke execute on function public.set_neighborhood_listing_status(uuid,text) from public, anon;
+
+-- Re-state the intended RPC surface after removing PUBLIC execution.
+grant execute on function public.find_nearby_service_providers(double precision,double precision,double precision,text) to anon, authenticated;
+grant execute on function public.find_nearby_neighborhood_listings(double precision,double precision,double precision,text) to anon, authenticated;
+grant execute on function public.get_service_provider_reviews(uuid) to anon, authenticated;
+grant execute on function public.create_neighborhood_listing(text,text,text,text,text,numeric,text,text,text,text,double precision,double precision) to authenticated;
+grant execute on function public.set_neighborhood_service_location(uuid,double precision,double precision) to authenticated;
+grant execute on function public.get_neighborhood_listing_contact(uuid) to authenticated;
+grant execute on function public.set_neighborhood_listing_status(uuid,text) to authenticated;
