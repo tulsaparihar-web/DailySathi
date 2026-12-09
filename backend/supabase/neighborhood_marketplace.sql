@@ -17,6 +17,14 @@ alter table public.service_providers
         'Mobile shop','Restaurant','Tool rental','Equipment rental','Vehicle rental','Other'
     ));
 
+-- Rebuild the phone constraint as well, so databases created from an earlier
+-- escaped version of schema.sql accept standard +country-code phone numbers.
+alter table public.service_providers
+    drop constraint if exists service_providers_phone_check;
+alter table public.service_providers
+    add constraint service_providers_phone_check
+    check (phone ~ '^\+?[0-9]{10,15}$');
+
 -- Provider discovery exposes declared availability and business hours; rental terms are optional
 -- and are displayed as provider-supplied information, not a guaranteed quote.
 alter table public.service_providers
