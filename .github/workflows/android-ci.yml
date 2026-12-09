@@ -63,17 +63,7 @@ jobs:
           disable-animations: false
           script: |
             adb wait-for-device
-            for attempt in $(seq 1 30); do
-              if [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; then
-                break
-              fi
-              sleep 5
-            done
-            if [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" != "1" ]; then
-              echo "Android emulator did not finish booting."
-              adb devices -l
-              exit 1
-            fi
+            adb shell 'until [ "$(getprop sys.boot_completed)" = "1" ]; do sleep 5; done'
             gradle --no-daemon connectedDebugAndroidTest
       - name: Upload debug APK
         if: success()
