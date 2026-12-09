@@ -147,7 +147,7 @@ create table if not exists public.neighborhood_listings (
     item_condition text not null check (item_condition in ('new','like_new','good','fair')),
     price_inr numeric(10,2) not null default 0 check (price_inr >= 0),
     swap_preferences text not null default '' check (char_length(swap_preferences) <= 300),
-    contact_phone text not null check (contact_phone ~ '^\+?[0-9]{10,15}),
+    contact_phone text not null check (contact_phone ~ '^\+?[0-9]{10,15}$'),
     city text not null check (char_length(trim(city)) between 2 and 80),
     area text not null check (char_length(trim(area)) between 2 and 100),
     status text not null default 'pending' check (status in ('pending','active','reserved','sold','removed','rejected')),
