@@ -109,7 +109,7 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
         val searchTerm = when (selectedSection) {
             "repair" -> if (category == "All") "electrician OR plumber OR carpenter OR repair service"
                 else category
-            "explore" -> exploreQuery.trim()
+            "explore" -> (category.takeIf { it != "All" } ?: exploreQuery).trim()
             "resale" -> ""
             else -> "local businesses and services"
         }
@@ -209,8 +209,8 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
         val current = location
         val selectedSection = section
         showMyListings = false
-        if (selectedSection == "explore" && exploreQuery.isBlank()) {
-            message = if (hindi) "क्या खोजना चाहते हैं, लिखें या कोई श्रेणी चुनें।" else "Enter what you need or choose a category."
+        if (selectedSection == "explore" && category == "All" && exploreQuery.isBlank()) {
+            message = if (hindi) "कोई दुकान श्रेणी चुनें या खोज का नाम लिखें।" else "Choose a shop category or enter a search term."
             return
         }
         if (current == null) {
@@ -248,7 +248,7 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
                     }
                 }
             }.onSuccess {
-                val query = exploreQuery.trim()
+                val query = (category.takeIf { it != "All" } ?: exploreQuery).trim()
                 if (selectedSection == "explore" && query.isNotBlank()) {
                     val providerMatches = repairProviders.filter {
                         matchesDiscoveryQuery(query, listOf(
@@ -282,14 +282,20 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
     }
 
     if (showCategorySheet) {
-        val options = if (section == "repair") {
-            listOf("All", "Electrician", "Plumber", "Mason", "Carpenter", "Painter", "AC repair",
+        val options = when (section) {
+            "repair" -> listOf("All", "Electrician", "Plumber", "Mason", "Carpenter", "Painter", "AC repair",
                 "Appliance repair", "Mechanic", "Mobile repair", "Computer repair", "Cleaning service",
                 "Pest control", "Gardener", "Tutor", "Cook", "Babysitter", "Elder care",
                 "Delivery service", "Tailor", "Beauty & Salon", "Photographer", "Event services",
                 "Local shop", "Grocery shop", "Pharmacy", "Hardware store", "Mobile shop",
                 "Restaurant", "Tool rental", "Equipment rental", "Vehicle rental", "Other")
-        } else listOf("All") + resaleCategories
+            "explore" -> listOf("All", "Grocery & Supermarket", "Mobile Phones & Accessories", "Electronics",
+                "Clothing & Fashion", "Footwear", "Furniture", "Home Appliances", "Hardware & Tools",
+                "Building Materials", "Books & Stationery", "Pharmacy", "Beauty & Cosmetics",
+                "Sports & Fitness", "Toys & Kids", "Automobile Parts", "Computer & IT",
+                "Jewellery", "Gift & General Stores", "Restaurants & Cafes", "Other Shops") + resaleCategories
+            else -> listOf("All") + resaleCategories
+        }
         ModalBottomSheet(onDismissRequest = { showCategorySheet = false }) {
             Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 28.dp)) {
                 Text(if (hindi) "श्रेणी चुनें" else "Choose a category",
@@ -300,7 +306,8 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
                         pair.forEach { option ->
                             val label = if (option == "All") {
                                 if (hindi) "सभी" else "All"
-                            } else if (section == "repair") categoryLabel(option, hindi) else resaleCategoryLabel(option, hindi)
+                            } else if (section == "repair") categoryLabel(option, hindi)
+                                else if (section == "explore") option else resaleCategoryLabel(option, hindi)
                             FilterChip(selected = category == option,
                                 onClick = { category = option; showCategorySheet = false },
                                 label = { Text(label) }, modifier = Modifier.weight(1f))
@@ -354,13 +361,14 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
                             label = { Text("$km km") }, modifier = Modifier.padding(end = 4.dp))
                     }
                 }
-                if (section == "repair" || section == "resale") {
+                if (section == "repair" || section == "resale" || section == "explore") {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text(if (hindi) "श्रेणी" else "Category", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
                             Text(if (category == "All") {
                                 if (hindi) "सभी श्रेणियाँ" else "All categories"
-                            } else if (section == "repair") categoryLabel(category, hindi) else resaleCategoryLabel(category, hindi),
+                            } else if (section == "repair") categoryLabel(category, hindi)
+                                else if (section == "explore") category else resaleCategoryLabel(category, hindi),
                                 color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
                         }
                         OutlinedButton(onClick = { showCategorySheet = true }) {
