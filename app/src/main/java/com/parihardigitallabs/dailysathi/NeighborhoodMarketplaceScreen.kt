@@ -105,6 +105,25 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
     var reviewRating by remember { mutableIntStateOf(5) }
     var reviewDraft by remember { mutableStateOf("") }
 
+    fun openGoogleMapsNearbySearch(current: Location, selectedSection: String) {
+        val searchTerm = when (selectedSection) {
+            "repair" -> if (category == "All") "electrician OR plumber OR carpenter OR repair service"
+                else category
+            "explore" -> exploreQuery.trim()
+            "resale" -> ""
+            else -> "local businesses and services"
+        }
+        if (searchTerm.isBlank()) return
+        val query = "$searchTerm near ${current.latitude},${current.longitude} within ${radius} km"
+        val mapsUri = Uri.parse("https://www.google.com/maps/search/?api=1&query=" + Uri.encode(query))
+        val mapsIntent = Intent(Intent.ACTION_VIEW, mapsUri)
+        runCatching { context.startActivity(mapsIntent) }
+            .onFailure {
+                message = if (hindi) "Google Maps खोलने में समस्या हुई। कृपया Google Maps इंस्टॉल या अपडेट करें।"
+                    else "Couldn't open Google Maps. Please install or update Google Maps."
+            }
+    }
+
     fun openProviderDirections(provider: NearbyRepairProvider) {
         val destination = listOf(provider.businessName, provider.area, provider.city)
             .filter { it.isNotBlank() }.joinToString(", ")
@@ -194,17 +213,16 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
             message = if (hindi) "क्या खोजना चाहते हैं, लिखें या कोई श्रेणी चुनें।" else "Enter what you need or choose a category."
             return
         }
-        if (!api.isConfigured) {
-            message = if (hindi) "आसपास की ऑनलाइन लिस्टिंग अभी उपलब्ध नहीं हैं। कृपया बाद में फिर कोशिश करें।"
-                else "Nearby online listings are not available yet. Please try again later."
-            return
-        }
         if (current == null) {
             // Request an app location fix from Search and resume once it is available.
             pendingNearbySearch = true
             requestLocation()
             return
         }
+        // Free Google Maps hand-off ensures users can discover existing public businesses
+        // even when DailySathi has no registered providers yet. Native Places results can
+        // be layered into these in-app results when a restricted Places key is configured.
+        if (selectedSection != "resale") openGoogleMapsNearbySearch(current, selectedSection)
         loading = true
         message = null
         scope.launch {
