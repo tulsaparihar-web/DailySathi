@@ -226,7 +226,7 @@ class MarketplaceApi {
     suspend fun listNearbyRepairProviders(
         latitude: Double, longitude: Double, radiusKm: Double = 3.0, category: String? = null
     ): List<NearbyRepairProvider> = withContext(Dispatchers.IO) {
-        require(radiusKm in 2.0..5.0) { "Search radius must be between 2 and 5 km." }
+        require(radiusKm in 2.0..10.0) { "Search radius must be between 2 and 10 km." }
         val body = JSONObject()
             .put("p_latitude", latitude)
             .put("p_longitude", longitude)
@@ -259,7 +259,7 @@ class MarketplaceApi {
     suspend fun listNearbyListings(
         latitude: Double, longitude: Double, radiusKm: Double = 3.0, category: String? = null
     ): List<NeighborhoodListing> = withContext(Dispatchers.IO) {
-        require(radiusKm in 2.0..5.0) { "Search radius must be between 2 and 5 km." }
+        require(radiusKm in 2.0..10.0) { "Search radius must be between 2 and 10 km." }
         val body = JSONObject()
             .put("p_latitude", latitude)
             .put("p_longitude", longitude)
