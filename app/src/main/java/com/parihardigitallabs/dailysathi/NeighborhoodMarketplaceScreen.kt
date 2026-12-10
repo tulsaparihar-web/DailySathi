@@ -72,6 +72,7 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
     var area by remember { mutableStateOf("") }
     var location by remember { mutableStateOf<Location?>(null) }
     var locationBusy by remember { mutableStateOf(false) }
+    var pendingNearbySearch by remember { mutableStateOf(false) }
     var loading by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
     var repairProviders by remember { mutableStateOf<List<NearbyRepairProvider>>(emptyList()) }
@@ -152,9 +153,10 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
             grants[Manifest.permission.ACCESS_COARSE_LOCATION] == true
         if (granted) {
             readCurrentLocation(context, onLocation = { location = it; locationBusy = false; message = null; if (pendingProviderDialog) { pendingProviderDialog = false; showProviderDialog = true } },
-                onFailure = { locationBusy = false; message = it })
+                onFailure = { locationBusy = false; pendingNearbySearch = false; message = it })
         } else {
             locationBusy = false
+            pendingNearbySearch = false
             message = if (hindi) "आसपास खोजने के लिए लोकेशन अनुमति आवश्यक है। आप बाद में फिर कोशिश कर सकते हैं।"
                 else "Location permission is needed for nearby results. You can try again whenever you like."
         }
@@ -166,7 +168,7 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
         if (fine || coarse) {
             locationBusy = true
             readCurrentLocation(context, onLocation = { location = it; locationBusy = false; message = null; if (pendingProviderDialog) { pendingProviderDialog = false; showProviderDialog = true } },
-                onFailure = { locationBusy = false; message = it })
+                onFailure = { locationBusy = false; pendingNearbySearch = false; message = it })
         } else {
             locationBusy = true
             permissionLauncher.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION))
@@ -198,8 +200,9 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
             return
         }
         if (current == null) {
-            message = if (hindi) "आसपास के परिणाम देखने के लिए पहले लोकेशन प्राप्त करें।"
-                else "Get your location first to see nearby results."
+            // Request an app location fix from Search and resume once it is available.
+            pendingNearbySearch = true
+            requestLocation()
             return
         }
         loading = true
@@ -250,6 +253,13 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
                 message = it.message ?: if (hindi) "डेटा लोड नहीं हो सका।" else "Unable to load marketplace results."
             }
             loading = false
+        }
+    }
+
+    LaunchedEffect(location) {
+        if (location != null && pendingNearbySearch && !locationBusy) {
+            pendingNearbySearch = false
+            loadNearby()
         }
     }
 
