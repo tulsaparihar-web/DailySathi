@@ -331,7 +331,7 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(if (hindi) "दायरा" else "Radius", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
                     Spacer(Modifier.width(8.dp))
-                    listOf(2, 3, 5).forEach { km ->
+                    listOf(2, 3, 5, 10).forEach { km ->
                         FilterChip(selected = radius == km, onClick = { radius = km },
                             label = { Text("$km km") }, modifier = Modifier.padding(end = 4.dp))
                     }
