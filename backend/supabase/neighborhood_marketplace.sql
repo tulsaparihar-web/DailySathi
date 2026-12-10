@@ -3,13 +3,43 @@
 -- returned only as an approximate distance by the bounded-radius RPCs.
 create extension if not exists pgcrypto;
 
+-- Expand local assistance categories without replacing existing provider records.
+alter table public.service_providers
+    drop constraint if exists service_providers_category_check;
+alter table public.service_providers
+    add constraint service_providers_category_check check (category in (
+        'Electrician','Plumber','Mason','Carpenter','Painter',
+        'House cleaner / Helper','AC repair','Appliance repair','Driver',
+        'Mechanic','Mobile repair','Computer repair','Cleaning service',
+        'Pest control','Gardener','Tutor','Cook','Babysitter','Elder care',
+        'Delivery service','Tailor','Beauty & Salon','Photographer',
+        'Event services','Local shop','Grocery shop','Pharmacy','Hardware store',
+        'Mobile shop','Restaurant','Tool rental','Equipment rental','Vehicle rental','Other'
+    ));
+
+-- Rebuild the phone constraint as well, so databases created from an earlier
+-- escaped version of schema.sql accept standard +country-code phone numbers.
+alter table public.service_providers
+    drop constraint if exists service_providers_phone_check;
+alter table public.service_providers
+    add constraint service_providers_phone_check
+    check (phone ~ '^\+?[0-9]{10,15}$');
+
+-- Provider discovery exposes declared availability and business hours; rental terms are optional
+-- and are displayed as provider-supplied information, not a guaranteed quote.
 alter table public.service_providers
     add column if not exists verification_level text not null default 'unverified'
         check (verification_level in ('unverified','phone_verified','document_verified','admin_verified')),
     add column if not exists average_rating numeric(3,2) not null default 0
         check (average_rating between 0 and 5),
     add column if not exists review_count integer not null default 0
-        check (review_count >= 0);
+        check (review_count >= 0),
+    add column if not exists availability_status text not null default 'unknown'
+        check (availability_status in ('unknown','available_now','available_today','busy','closed')),
+    add column if not exists opening_hours text not null default ''
+        check (char_length(opening_hours) <= 200),
+    add column if not exists rental_terms text not null default ''
+        check (char_length(rental_terms) <= 500);
 
 create table if not exists public.neighborhood_service_locations (
     provider_id uuid primary key references public.service_providers(id) on delete cascade,
@@ -40,6 +70,29 @@ create policy "Public can view rates of approved providers"
         select 1 from public.service_providers p
         where p.id = provider_id and p.status = 'approved'
     ));
+
+create table if not exists public.service_provider_reports (
+    id uuid primary key default gen_random_uuid(),
+    provider_id uuid not null references public.service_providers(id) on delete cascade,
+    reporter_id uuid not null references auth.users(id) on delete cascade,
+    reason text not null check (reason in ('spam','fraud','unsafe','misleading','other')),
+    details text not null default '' check (char_length(details) <= 500),
+    created_at timestamptz not null default now(),
+    unique(provider_id, reporter_id)
+);
+create index if not exists service_provider_reports_created_idx
+    on public.service_provider_reports(created_at desc);
+alter table public.service_provider_reports enable row level security;
+drop policy if exists "Signed-in users can report service providers" on public.service_provider_reports;
+create policy "Signed-in users can report service providers"
+    on public.service_provider_reports for insert to authenticated
+    with check (reporter_id = auth.uid());
+
+-- Only trusted Supabase app_metadata admins can inspect provider reports.
+drop policy if exists "Admins can review service provider reports" on public.service_provider_reports;
+create policy "Admins can review service provider reports"
+    on public.service_provider_reports for select to authenticated
+    using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
 
 create table if not exists public.service_provider_reviews (
     id uuid primary key default gen_random_uuid(),
@@ -97,12 +150,12 @@ create table if not exists public.neighborhood_listings (
     seller_id uuid not null references auth.users(id) on delete cascade,
     title text not null check (char_length(trim(title)) between 3 and 100),
     description text not null default '' check (char_length(description) <= 1000),
-    category text not null check (category in ('Furniture','Kids items','Electronics','Books','Home & Kitchen','Clothing','Sports & Hobby','Other')),
+    category text not null check (category in ('Furniture','Kids items','Electronics','Mobile & Accessories','Home Appliances','Books & Stationery','Home & Kitchen','Clothing','Groceries','Sports & Hobby','Tools & Equipment','Vehicles & Parts','Other')),
     listing_type text not null check (listing_type in ('sale','swap','free')),
-    item_condition text not null check (item_condition in ('like_new','good','fair')),
+    item_condition text not null check (item_condition in ('new','like_new','good','fair')),
     price_inr numeric(10,2) not null default 0 check (price_inr >= 0),
     swap_preferences text not null default '' check (char_length(swap_preferences) <= 300),
-    contact_phone text not null check (contact_phone ~ '^\\+?[0-9]{10,15}$'),
+    contact_phone text not null check (contact_phone ~ '^\+?[0-9]{10,15}$'),
     city text not null check (char_length(trim(city)) between 2 and 80),
     area text not null check (char_length(trim(area)) between 2 and 100),
     status text not null default 'pending' check (status in ('pending','active','reserved','sold','removed','rejected')),
@@ -110,6 +163,21 @@ create table if not exists public.neighborhood_listings (
     updated_at timestamptz not null default now(),
     expires_at timestamptz not null default (now() + interval '60 days')
 );
+
+-- Keep existing installations compatible while expanding the accepted product catalogue.
+alter table public.neighborhood_listings
+    drop constraint if exists neighborhood_listings_category_check,
+    drop constraint if exists neighborhood_listings_item_condition_check;
+alter table public.neighborhood_listings
+    add constraint neighborhood_listings_category_check
+        check (category in (
+            'Furniture','Kids items','Electronics','Mobile & Accessories',
+            'Home Appliances','Books & Stationery','Home & Kitchen','Clothing',
+            'Groceries','Sports & Hobby','Tools & Equipment','Vehicles & Parts','Other'
+        )),
+    add constraint neighborhood_listings_item_condition_check
+        check (item_condition in ('new','like_new','good','fair'));
+
 create index if not exists neighborhood_listings_feed_idx
     on public.neighborhood_listings(status, category, created_at desc);
 create index if not exists neighborhood_listings_seller_idx
@@ -128,6 +196,20 @@ create policy "Users can update their own listings"
 drop policy if exists "Users can delete their own listings" on public.neighborhood_listings;
 create policy "Users can delete their own listings"
     on public.neighborhood_listings for delete to authenticated using (seller_id = auth.uid());
+drop policy if exists "Admins can moderate neighborhood listings" on public.neighborhood_listings;
+create policy "Admins can moderate neighborhood listings"
+    on public.neighborhood_listings for all to authenticated
+    using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin')
+    with check ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
+
+-- Protect seller phone numbers from direct PostgREST table reads.
+-- Public nearby search omits contact_phone; the authenticated contact RPC
+-- is the only supported path for disclosing a seller's number.
+revoke select on table public.neighborhood_listings from anon, authenticated;
+grant select (
+    id, seller_id, title, description, category, listing_type, item_condition,
+    price_inr, swap_preferences, city, area, status, created_at, updated_at, expires_at
+) on table public.neighborhood_listings to anon, authenticated;
 
 create table if not exists public.neighborhood_listing_locations (
     listing_id uuid primary key references public.neighborhood_listings(id) on delete cascade,
@@ -151,6 +233,14 @@ create policy "Signed-in users can report listings"
     on public.neighborhood_listing_reports for insert to authenticated
     with check (reporter_id = auth.uid());
 
+-- Keep reports private; only trusted admins can read them for moderation.
+drop policy if exists "Admins can review neighborhood listing reports" on public.neighborhood_listing_reports;
+create policy "Admins can review neighborhood listing reports"
+    on public.neighborhood_listing_reports for select to authenticated
+    using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
+
+drop function if exists public.find_nearby_service_providers(double precision,double precision,double precision,text);
+
 create or replace function public.find_nearby_service_providers(
     p_latitude double precision, p_longitude double precision,
     p_radius_km double precision default 3, p_category text default null
@@ -158,12 +248,14 @@ create or replace function public.find_nearby_service_providers(
 returns table (
     id uuid, business_name text, category text, contact_name text, phone text,
     city text, area text, description text, verification_level text,
-    average_rating numeric, review_count integer, distance_km double precision
+    average_rating numeric, review_count integer, availability_status text,
+    opening_hours text, rental_terms text, distance_km double precision
 )
 language sql stable security definer set search_path = public as $$
     select p.id, p.business_name, p.category, p.contact_name, p.phone,
            p.city, p.area, coalesce(p.description,''), p.verification_level,
-           p.average_rating, p.review_count,
+           p.average_rating, p.review_count, p.availability_status,
+           p.opening_hours, p.rental_terms,
            6371 * 2 * asin(sqrt(
              power(sin(radians(l.latitude - p_latitude) / 2), 2) +
              cos(radians(p_latitude)) * cos(radians(l.latitude)) *
@@ -173,7 +265,7 @@ language sql stable security definer set search_path = public as $$
       join public.neighborhood_service_locations l on l.provider_id = p.id
      where p.status = 'approved'
        and p_latitude between -90 and 90 and p_longitude between -180 and 180
-       and p_radius_km between 2 and 5
+       and p_radius_km between 2 and 10
        and (p_category is null or p.category = p_category)
        and 6371 * 2 * asin(sqrt(
              power(sin(radians(l.latitude - p_latitude) / 2), 2) +
@@ -183,6 +275,8 @@ language sql stable security definer set search_path = public as $$
      order by distance_km asc limit 100;
 $$;
 
+drop function if exists public.find_nearby_neighborhood_listings(double precision,double precision,double precision,text);
+
 create or replace function public.find_nearby_neighborhood_listings(
     p_latitude double precision, p_longitude double precision,
     p_radius_km double precision default 3, p_category text default null
@@ -190,13 +284,13 @@ create or replace function public.find_nearby_neighborhood_listings(
 returns table (
     id uuid, title text, description text, category text, listing_type text,
     item_condition text, price_inr numeric, swap_preferences text,
-    contact_phone text, city text, area text, created_at timestamptz,
+    status text, city text, area text, created_at timestamptz,
     distance_km double precision
 )
 language sql stable security definer set search_path = public as $$
     select n.id, n.title, n.description, n.category, n.listing_type,
-           n.item_condition, n.price_inr, n.swap_preferences, n.contact_phone,
-           n.city, n.area, n.created_at,
+           n.item_condition, n.price_inr, n.swap_preferences,
+           n.status, n.city, n.area, n.created_at,
            6371 * 2 * asin(sqrt(
              power(sin(radians(l.latitude - p_latitude) / 2), 2) +
              cos(radians(p_latitude)) * cos(radians(l.latitude)) *
@@ -207,7 +301,7 @@ language sql stable security definer set search_path = public as $$
      where n.status = 'active'
        and n.expires_at > now()
        and p_latitude between -90 and 90 and p_longitude between -180 and 180
-       and p_radius_km between 2 and 5
+       and p_radius_km between 2 and 10
        and (p_category is null or n.category = p_category)
        and 6371 * 2 * asin(sqrt(
              power(sin(radians(l.latitude - p_latitude) / 2), 2) +
@@ -224,9 +318,11 @@ create or replace function public.create_neighborhood_listing(
     p_latitude double precision, p_longitude double precision
 )
 returns uuid language plpgsql security definer set search_path = public as $$
-declare new_id uuid;
+declare new_id uuid; verified_phone text;
 begin
     if auth.uid() is null then raise exception 'Sign in with phone verification to post an item'; end if;
+    select phone into verified_phone from auth.users where id = auth.uid();
+    if verified_phone is null or verified_phone = '' then raise exception 'A phone-verified account is required'; end if;
     if p_latitude not between -90 and 90 or p_longitude not between -180 and 180 then
         raise exception 'A valid approximate location is required';
     end if;
@@ -236,7 +332,7 @@ begin
     ) values (
         auth.uid(),trim(p_title),coalesce(p_description,''),p_category,p_listing_type,
         p_item_condition,coalesce(p_price_inr,0),coalesce(p_swap_preferences,''),
-        p_contact_phone,trim(p_city),trim(p_area),'pending'
+        verified_phone,trim(p_city),trim(p_area),'pending'
     ) returning id into new_id;
     insert into public.neighborhood_listing_locations(listing_id,latitude,longitude)
     values (new_id,p_latitude,p_longitude);
@@ -282,3 +378,55 @@ grant execute on function public.get_service_provider_reviews(uuid) to anon, aut
 grant execute on function public.find_nearby_service_providers(double precision,double precision,double precision,text) to anon, authenticated;
 grant execute on function public.find_nearby_neighborhood_listings(double precision,double precision,double precision,text) to anon, authenticated;
 grant execute on function public.create_neighborhood_listing(text,text,text,text,text,numeric,text,text,text,text,double precision,double precision) to authenticated;
+
+-- Public listing search never returns a seller's phone number.
+-- Contact is disclosed only after the buyer signs in and explicitly taps Contact.
+create or replace function public.get_neighborhood_listing_contact(p_listing_id uuid)
+returns text language plpgsql stable security definer set search_path = public as $$
+declare result text;
+begin
+    if auth.uid() is null then raise exception 'Sign in is required to contact a seller'; end if;
+    select contact_phone into result
+      from public.neighborhood_listings
+     where id = p_listing_id and status in ('active','reserved') and expires_at > now();
+    if result is null then raise exception 'Seller contact is not available'; end if;
+    return result;
+end;
+$$;
+grant execute on function public.get_neighborhood_listing_contact(uuid) to authenticated;
+
+create or replace function public.set_neighborhood_listing_status(p_listing_id uuid, p_status text)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+    if auth.uid() is null then raise exception 'Sign in is required'; end if;
+    if p_status not in ('reserved','sold','removed') then
+        raise exception 'Unsupported listing status';
+    end if;
+    update public.neighborhood_listings
+       set status = p_status, updated_at = now()
+     where id = p_listing_id and seller_id = auth.uid()
+       and status in ('active','reserved');
+    if not found then raise exception 'Listing not found or not owned by this account'; end if;
+end;
+$$;
+grant execute on function public.set_neighborhood_listing_status(uuid,text) to authenticated;
+-- Restrict SECURITY DEFINER functions to the roles that intentionally use them.
+-- PostgreSQL grants EXECUTE to PUBLIC by default; explicit role grants below
+-- must not leave privileged RPCs callable through inherited PUBLIC privileges.
+revoke execute on function public.refresh_service_provider_rating() from public, anon, authenticated;
+revoke execute on function public.find_nearby_service_providers(double precision,double precision,double precision,text) from public;
+revoke execute on function public.find_nearby_neighborhood_listings(double precision,double precision,double precision,text) from public;
+revoke execute on function public.create_neighborhood_listing(text,text,text,text,text,numeric,text,text,text,text,double precision,double precision) from public, anon;
+revoke execute on function public.set_neighborhood_service_location(uuid,double precision,double precision) from public, anon;
+revoke execute on function public.get_service_provider_reviews(uuid) from public;
+revoke execute on function public.get_neighborhood_listing_contact(uuid) from public, anon;
+revoke execute on function public.set_neighborhood_listing_status(uuid,text) from public, anon;
+
+-- Re-state the intended RPC surface after removing PUBLIC execution.
+grant execute on function public.find_nearby_service_providers(double precision,double precision,double precision,text) to anon, authenticated;
+grant execute on function public.find_nearby_neighborhood_listings(double precision,double precision,double precision,text) to anon, authenticated;
+grant execute on function public.get_service_provider_reviews(uuid) to anon, authenticated;
+grant execute on function public.create_neighborhood_listing(text,text,text,text,text,numeric,text,text,text,text,double precision,double precision) to authenticated;
+grant execute on function public.set_neighborhood_service_location(uuid,double precision,double precision) to authenticated;
+grant execute on function public.get_neighborhood_listing_contact(uuid) to authenticated;
+grant execute on function public.set_neighborhood_listing_status(uuid,text) to authenticated;

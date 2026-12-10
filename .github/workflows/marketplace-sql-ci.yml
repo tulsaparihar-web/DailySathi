@@ -47,26 +47,17 @@ jobs:
           create role anon nologin;
           create role authenticated nologin;
           create schema auth;
-          create table auth.users (id uuid primary key);
+          create table auth.users (id uuid primary key, phone text);
           create or replace function auth.uid()
           returns uuid language sql stable as $$ select null::uuid $$;
           create or replace function auth.jwt()
           returns jsonb language sql stable as $$ select '{}'::jsonb $$;
           create extension if not exists pgcrypto;
-          create table public.service_providers (
-            id uuid primary key default gen_random_uuid(),
-            owner_id uuid references auth.users(id) on delete set null,
-            business_name text not null,
-            category text not null,
-            contact_name text not null,
-            phone text not null,
-            city text not null,
-            area text not null,
-            description text,
-            status text not null default 'pending',
-            created_at timestamptz not null default now()
-          );
           SQL
+      - name: Apply base service-provider schema
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d daily_sathi_test -v ON_ERROR_STOP=1 -f backend/supabase/schema.sql
       - name: Apply neighbourhood marketplace migration
         env:
           PGPASSWORD: postgres
@@ -84,11 +75,56 @@ jobs:
             if not (select relrowsecurity from pg_class where oid = 'public.neighborhood_listing_reports'::regclass) then
               raise exception 'RLS is not enabled on neighborhood_listing_reports';
             end if;
+            if not (select relrowsecurity from pg_class where oid = 'public.service_provider_reports'::regclass) then
+              raise exception 'RLS is not enabled on service_provider_reports';
+            end if;
+            if not exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'neighborhood_listings' and policyname = 'Admins can moderate neighborhood listings' and cmd = 'ALL') then
+              raise exception 'Admin listing moderation policy is missing';
+            end if;
+            if not exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'neighborhood_listing_reports' and policyname = 'Admins can review neighborhood listing reports' and cmd = 'SELECT') then
+              raise exception 'Admin listing report access policy is missing';
+            end if;
+            if not exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'service_provider_reports' and policyname = 'Admins can review service provider reports' and cmd = 'SELECT') then
+              raise exception 'Admin provider report access policy is missing';
+            end if;
             if to_regprocedure('public.create_neighborhood_listing(text,text,text,text,text,numeric,text,text,text,text,double precision,double precision)') is null then
               raise exception 'create_neighborhood_listing RPC is missing';
             end if;
             if to_regprocedure('public.find_nearby_neighborhood_listings(double precision,double precision,double precision,text)') is null then
               raise exception 'find_nearby_neighborhood_listings RPC is missing';
+            end if;
+            if to_regprocedure('public.get_neighborhood_listing_contact(uuid)') is null then
+              raise exception 'get_neighborhood_listing_contact RPC is missing';
+            end if;
+            if to_regprocedure('public.set_neighborhood_listing_status(uuid,text)') is null then
+              raise exception 'set_neighborhood_listing_status RPC is missing';
+            end if;
+            if pg_get_function_result('public.find_nearby_neighborhood_listings(double precision,double precision,double precision,text)'::regprocedure) ilike '%contact_phone%' then
+              raise exception 'Public nearby listing search must not expose seller phone numbers';
+            end if;
+            if not exists (select 1 from pg_constraint where conrelid = 'public.neighborhood_listings'::regclass and conname = 'neighborhood_listings_category_check' and pg_get_constraintdef(oid) ilike '%Groceries%') then
+              raise exception 'Expanded goods categories are missing';
+            end if;
+            if not exists (select 1 from pg_constraint where conrelid = 'public.neighborhood_listings'::regclass and conname = 'neighborhood_listings_item_condition_check' and pg_get_constraintdef(oid) ilike '%new%') then
+              raise exception 'Brand-new item condition is missing';
+            end if;
+            if not exists (select 1 from pg_constraint where conrelid = 'public.service_providers'::regclass and conname = 'service_providers_category_check' and pg_get_constraintdef(oid) ilike '%Mechanic%') then
+              raise exception 'Expanded local assistance categories are missing';
+            end if;
+            if not exists (select 1 from pg_constraint where conrelid = 'public.service_providers'::regclass and conname = 'service_providers_category_check' and pg_get_constraintdef(oid) ilike '%Tool rental%' and pg_get_constraintdef(oid) ilike '%Pharmacy%') then
+              raise exception 'Local shop and rental categories are missing';
+            end if;
+            if not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'service_providers' and column_name = 'availability_status') then
+              raise exception 'Provider availability status is missing';
+            end if;
+            if not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'service_providers' and column_name = 'opening_hours') then
+              raise exception 'Provider opening hours are missing';
+            end if;
+            if not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'service_providers' and column_name = 'rental_terms') then
+              raise exception 'Rental terms field is missing';
+            end if;
+            if pg_get_function_result('public.find_nearby_service_providers(double precision,double precision,double precision,text)'::regprocedure) not ilike '%availability_status%' then
+              raise exception 'Nearby provider search does not expose availability';
             end if;
           end
           $$;

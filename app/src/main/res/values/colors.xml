@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_background">#123B50</color>
+    <color name="ic_launcher_background">#F4FAFF</color>
+    <color name="aas_paas_navy">#0D3970</color>
+    <color name="aas_paas_green">#159B65</color>
+    <color name="aas_paas_orange">#F47B20</color>
+    <color name="aas_paas_splash">#F4FAFF</color>
 </resources>

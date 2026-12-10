@@ -11,7 +11,7 @@ create table if not exists public.service_providers (
         'House cleaner / Helper','AC repair','Appliance repair','Driver'
     )),
     contact_name text not null check (char_length(trim(contact_name)) between 2 and 80),
-    phone text not null check (phone ~ '^\\+?[0-9]{10,15}$'),
+    phone text not null check (phone ~ '^\+?[0-9]{10,15}$'),
     whatsapp_phone text,
     city text not null check (char_length(trim(city)) between 2 and 80),
     area text not null check (char_length(trim(area)) between 2 and 100),
@@ -46,7 +46,16 @@ drop policy if exists "Providers can submit pending listings" on public.service_
 drop policy if exists "Public can submit pending listings" on public.service_providers;
 create policy "Public can submit pending listings"
     on public.service_providers for insert to anon, authenticated
-    with check (owner_id is null and status = 'pending');
+    with check (
+        (owner_id is null and status = 'pending')
+        or (auth.uid() is not null and owner_id = auth.uid() and status = 'pending')
+    );
+
+-- Providers can read their own pending application after authenticated submission.
+drop policy if exists "Providers can view own pending listings" on public.service_providers;
+create policy "Providers can view own pending listings"
+    on public.service_providers for select to authenticated
+    using (owner_id = auth.uid() and status = 'pending');
 
 -- Providers can edit their own pending listings. Approved listings require
 -- admin moderation before any public profile changes take effect.
