@@ -265,7 +265,7 @@ language sql stable security definer set search_path = public as $$
       join public.neighborhood_service_locations l on l.provider_id = p.id
      where p.status = 'approved'
        and p_latitude between -90 and 90 and p_longitude between -180 and 180
-       and p_radius_km between 2 and 5
+       and p_radius_km between 2 and 10
        and (p_category is null or p.category = p_category)
        and 6371 * 2 * asin(sqrt(
              power(sin(radians(l.latitude - p_latitude) / 2), 2) +
@@ -301,7 +301,7 @@ language sql stable security definer set search_path = public as $$
      where n.status = 'active'
        and n.expires_at > now()
        and p_latitude between -90 and 90 and p_longitude between -180 and 180
-       and p_radius_km between 2 and 5
+       and p_radius_km between 2 and 10
        and (p_category is null or n.category = p_category)
        and 6371 * 2 * asin(sqrt(
              power(sin(radians(l.latitude - p_latitude) / 2), 2) +
