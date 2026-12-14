@@ -2,9 +2,10 @@ name: Marketplace SQL CI
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, feature/professional-marketplace-release, fix/marketplace-radius-10km ]
     paths:
       - 'backend/supabase/neighborhood_marketplace.sql'
+      - 'backend/supabase/migrations/**'
       - '.github/workflows/marketplace-sql-ci.yml'
   pull_request:
     branches: [ main ]
@@ -62,6 +63,10 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h localhost -U postgres -d daily_sathi_test -v ON_ERROR_STOP=1 -f backend/supabase/neighborhood_marketplace.sql
+      - name: Apply forward marketplace radius migration
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d daily_sathi_test -v ON_ERROR_STOP=1 -f backend/supabase/migrations/20261214_marketplace_listings_radius_10km.sql
       - name: Verify tables, row-level security and RPCs
         env:
           PGPASSWORD: postgres
@@ -101,6 +106,9 @@ jobs:
             end if;
             if pg_get_function_result('public.find_nearby_neighborhood_listings(double precision,double precision,double precision,text)'::regprocedure) ilike '%contact_phone%' then
               raise exception 'Public nearby listing search must not expose seller phone numbers';
+            end if;
+            if pg_get_functiondef('public.find_nearby_neighborhood_listings(double precision,double precision,double precision,text)'::regprocedure) not ilike '%p_radius_km between 2 and 10%' then
+              raise exception 'Marketplace listing radius must support 2–10 km';
             end if;
             if not exists (select 1 from pg_constraint where conrelid = 'public.neighborhood_listings'::regclass and conname = 'neighborhood_listings_category_check' and pg_get_constraintdef(oid) ilike '%Groceries%') then
               raise exception 'Expanded goods categories are missing';
