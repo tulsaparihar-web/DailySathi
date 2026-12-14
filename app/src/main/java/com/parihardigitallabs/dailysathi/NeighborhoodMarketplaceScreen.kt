@@ -111,19 +111,19 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
                 else category
             "explore" -> (category.takeIf { it != "All" } ?: exploreQuery).trim()
             "resale" -> when (category) {
-                "Furniture" -> "second hand furniture shops, used furniture stores"
-                "Kids items" -> "second hand baby shops, used kids items stores"
-                "Electronics" -> "used electronics shops, refurbished electronics stores"
-                "Mobile & Accessories" -> "used mobile phone shops, second hand mobile stores"
-                "Home Appliances" -> "second hand home appliance shops, used appliances stores"
-                "Books & Stationery" -> "used book shops, second hand book stores"
-                "Home & Kitchen" -> "second hand home goods shops, used kitchenware stores"
-                "Clothing" -> "thrift stores, second hand clothing shops"
-                "Groceries" -> "local grocery stores, wholesale grocery shops"
-                "Sports & Hobby" -> "second hand sports shops, used sports equipment stores"
-                "Tools & Equipment" -> "used tools shops, second hand equipment stores"
-                "Vehicles & Parts" -> "used vehicle dealers, second hand auto parts shops"
-                else -> "second hand shops, thrift stores, used goods stores, resale shops"
+                "Furniture" -> "furniture stores, new furniture shops, second hand furniture shops, used furniture stores"
+                "Kids items" -> "baby stores, kids stores, second hand baby shops, used kids items stores"
+                "Electronics" -> "electronics stores, new electronics shops, used electronics shops, refurbished electronics stores"
+                "Mobile & Accessories" -> "mobile phone stores, new mobile shops, used mobile phone shops, second hand mobile stores"
+                "Home Appliances" -> "home appliance stores, new appliance shops, second hand appliance shops, used appliances stores"
+                "Books & Stationery" -> "book shops, stationery shops, new books stores, used book shops, second hand book stores"
+                "Home & Kitchen" -> "home goods stores, kitchenware shops, new home and kitchen products, second hand home goods shops"
+                "Clothing" -> "clothing stores, fashion shops, thrift stores, second hand clothing shops"
+                "Groceries" -> "grocery stores, supermarkets, local grocery shops, wholesale grocery shops"
+                "Sports & Hobby" -> "sports shops, hobby stores, new sports equipment shops, second hand sports shops"
+                "Tools & Equipment" -> "hardware stores, tool shops, new tools and equipment, used tools shops"
+                "Vehicles & Parts" -> "vehicle dealers, new vehicle showrooms, used vehicle dealers, auto parts shops"
+                else -> "shops selling new and second hand goods, retail stores, thrift stores, used goods stores, resale shops"
             }
             else -> "local businesses and services"
         }
