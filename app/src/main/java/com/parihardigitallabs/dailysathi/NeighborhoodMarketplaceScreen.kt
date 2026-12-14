@@ -80,6 +80,7 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
     var myListings by remember { mutableStateOf<List<NeighborhoodListing>>(emptyList()) }
     var showMyListings by remember { mutableStateOf(false) }
     var authPurpose by remember { mutableStateOf("post") }
+    var showPhoneDialog by remember { mutableStateOf(false) }
     var session by remember { mutableStateOf<MarketplaceSession?>(null) }
     var authBusy by remember { mutableStateOf(false) }
     var showCreateDialog by remember { mutableStateOf(false) }
@@ -942,6 +943,29 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
                 }
             )
         }
+    }
+
+    if (showPhoneDialog) {
+        AlertDialog(
+            onDismissRequest = { showPhoneDialog = false },
+            title = { Text(if (hindi) "सुरक्षित सत्र" else "Secure Marketplace session") },
+            text = {
+                Text(if (hindi) "SMS OTP की आवश्यकता नहीं है। ऐप सुरक्षित अतिथि सत्र तैयार कर रहा है। कृपया कुछ क्षण बाद पुनः प्रयास करें।"
+                    else "SMS OTP is not required. The app is preparing a secure guest session. Please try again in a moment.")
+            },
+            confirmButton = {
+                TextButton(enabled = !authBusy, onClick = {
+                    authBusy = true
+                    scope.launch {
+                        runCatching { api.createAnonymousSession() }
+                            .onSuccess { session = it; showPhoneDialog = false }
+                            .onFailure { message = it.message ?: "Unable to start a Marketplace session." }
+                        authBusy = false
+                    }
+                }) { Text(if (authBusy) "…" else if (hindi) "पुनः प्रयास करें" else "Retry") }
+            },
+            dismissButton = { TextButton(onClick = { showPhoneDialog = false }) { Text(if (hindi) "बंद करें" else "Close") } }
+        )
     }
 
     if (showProviderDialog) {
