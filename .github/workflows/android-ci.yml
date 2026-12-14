@@ -2,9 +2,9 @@ name: Android CI
 
 on:
   push:
-    branches: [ main, feature/professional-marketplace-release ]
+    branches: [ main, feature/professional-marketplace-release, feature/marketplace-google-maps-discovery ]
   pull_request:
-    branches: [ main ]
+    branches: [ main, feature/professional-marketplace-release ]
   workflow_dispatch:
 
 permissions:
