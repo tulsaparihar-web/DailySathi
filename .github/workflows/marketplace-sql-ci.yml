@@ -2,7 +2,7 @@ name: Marketplace SQL CI
 
 on:
   push:
-    branches: [ main, feature/professional-marketplace-release ]
+    branches: [ main, feature/professional-marketplace-release, fix/marketplace-radius-10km ]
     paths:
       - 'backend/supabase/neighborhood_marketplace.sql'
       - 'backend/supabase/migrations/**'
