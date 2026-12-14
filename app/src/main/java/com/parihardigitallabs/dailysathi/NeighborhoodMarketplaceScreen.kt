@@ -141,7 +141,7 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
     fun startProviderReport(provider: NearbyRepairProvider) {
         if (session == null) {
             authPurpose = "report_provider"
-            message = if (hindi) "स्थानीय प्रदाता की रिपोर्ट करने के लिए मोबाइल OTP से साइन इन करें।"
+            message = if (hindi) "स्थानीय प्रदाता की रिपोर्ट करने के लिए सुरक्षित सत्र आवश्यक है।"
                 else "A Marketplace session is required to report a local provider."
             message = if (hindi) "सत्र तैयार हो रहा है। कृपया कुछ क्षण बाद पुनः प्रयास करें।" else "Your secure session is initializing. Please try again shortly."
         } else {
@@ -880,8 +880,8 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
                         Text(if (hindi) "अपना अनुभव साझा करें" else "Share your experience",
                             color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
                         if (session == null) {
-                            Text(if (hindi) "समीक्षा देने के लिए मोबाइल OTP से साइन इन करें।"
-                                else "Sign in with phone OTP to submit a review.",
+                            Text(if (hindi) "समीक्षा देने के लिए सुरक्षित सत्र आवश्यक है।"
+                                else "A secure Marketplace session is required to submit a review.",
                                 color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
                         } else {
                             Row(
@@ -1170,10 +1170,9 @@ private fun CreateNeighborhoodListingDialog(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true)
                 if (type == "swap") OutlinedTextField(value = swap, onValueChange = { swap = it.take(300) },
                     label = { Text(if (hindi) "किससे बदलना चाहेंगे?" else "What would you swap for?") })
-                OutlinedTextField(value = phone, onValueChange = { },
+                OutlinedTextField(value = phone, onValueChange = { phone = it.filter { ch -> ch.isDigit() || ch == '+' }.take(16) },
                     label = { Text(if (hindi) "संपर्क मोबाइल नंबर" else "Contact phone number") },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone), singleLine = true,
-                    enabled = true)
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone), singleLine = true)
                 Text(if (hindi) "यह नंबर खरीदार को केवल संपर्क करने पर दिखेगा।"
                     else "Buyers can view this number only when they choose to contact you.",
                     color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
