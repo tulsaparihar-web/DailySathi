@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">आस-पास: लोकल रिपेयर और पुराना सामान</string>
+    <string name="app_name">आस-पास | Aas Paas</string>
+    <string name="brand_tagline">आपके मोहल्ले की हर ज़रूरत, बस पास में।</string>
+    <string name="brand_byline">Parihar Digital Labs</string>
 </resources>

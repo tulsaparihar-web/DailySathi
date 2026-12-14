@@ -28,8 +28,15 @@ android {
         val file = rootProject.file("local.properties")
         if (file.exists()) file.inputStream().use { load(it) }
     }
-    val supabaseUrl = localProperties.getProperty("SUPABASE_URL", "")
-    val supabaseKey = localProperties.getProperty("SUPABASE_PUBLISHABLE_KEY", "")
+    // Supabase publishable client configuration is safe to embed in Android apps.
+    // local.properties can override these values for local development, but an empty
+    // CI secret must never produce an APK with a silently disabled online backend.
+    val supabaseUrl = localProperties.getProperty("SUPABASE_URL")
+        ?.takeIf { it.isNotBlank() }
+        ?: "https://wfdfkqgyqurjmhxxskiy.supabase.co"
+    val supabaseKey = localProperties.getProperty("SUPABASE_PUBLISHABLE_KEY")
+        ?.takeIf { it.isNotBlank() }
+        ?: "sb_publishable_Ha8ps2WYz5oVuZr6AOxAOA_fxL5E8rv"
     defaultConfig {
         buildConfigField("String", "SUPABASE_URL", "\"$supabaseUrl\"")
         buildConfigField("String", "SUPABASE_PUBLISHABLE_KEY", "\"$supabaseKey\"")
@@ -63,6 +70,8 @@ dependencies {
 
     debugImplementation("androidx.compose.ui:ui-tooling")
     androidTestImplementation("androidx.compose.ui:ui-test-junit4")
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
+    androidTestImplementation("androidx.test:runner:1.6.2")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")

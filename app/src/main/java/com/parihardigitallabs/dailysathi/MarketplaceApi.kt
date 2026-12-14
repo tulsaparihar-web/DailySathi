@@ -23,7 +23,8 @@ data class MarketplaceProvider(
 data class MarketplaceSession(
     val accessToken: String,
     val refreshToken: String,
-    val userId: String
+    val userId: String,
+    val phone: String
 )
 
 data class NearbyRepairProvider(
@@ -38,6 +39,9 @@ data class NearbyRepairProvider(
     val verificationLevel: String,
     val averageRating: Double,
     val reviewCount: Int,
+    val availabilityStatus: String,
+    val openingHours: String,
+    val rentalTerms: String,
     val distanceKm: Double
 )
 
@@ -50,7 +54,7 @@ data class NeighborhoodListing(
     val itemCondition: String,
     val priceInr: Double,
     val swapPreferences: String,
-    val contactPhone: String,
+    val status: String,
     val city: String,
     val area: String,
     val createdAt: String,
@@ -61,6 +65,14 @@ data class ProviderCommunityReview(
     val rating: Int,
     val reviewText: String,
     val createdAt: String
+)
+
+data class ProviderRateCard(
+    val serviceName: String,
+    val minRate: Double,
+    val maxRate: Double,
+    val rateUnit: String,
+    val notes: String
 )
 
 class MarketplaceApi {
@@ -89,7 +101,8 @@ class MarketplaceApi {
         MarketplaceSession(
             accessToken = response.getString("access_token"),
             refreshToken = response.optString("refresh_token"),
-            userId = user.getString("id")
+            userId = user.getString("id"),
+            phone = user.optString("phone", phone)
         )
     }
 
@@ -156,10 +169,64 @@ class MarketplaceApi {
     }
 
 
+    suspend fun submitVerifiedProvider(
+        session: MarketplaceSession,
+        businessName: String,
+        category: String,
+        contactName: String,
+        city: String,
+        area: String,
+        description: String,
+        latitude: Double,
+        longitude: Double,
+        availabilityStatus: String = "unknown",
+        openingHours: String = "",
+        rentalTerms: String = ""
+    ): String = withContext(Dispatchers.IO) {
+        val body = JSONObject()
+            .put("owner_id", session.userId)
+            .put("business_name", businessName.trim())
+            .put("category", category)
+            .put("contact_name", contactName.trim())
+            .put("phone", session.phone)
+            .put("city", city.trim())
+            .put("area", area.trim())
+            .put("description", description.trim())
+            .put("availability_status", availabilityStatus)
+            .put("opening_hours", openingHours.trim())
+            .put("rental_terms", rentalTerms.trim())
+            .put("status", "pending")
+        val response = request(
+            "/rest/v1/service_providers",
+            "POST",
+            body,
+            session.accessToken,
+            prefer = "return=representation"
+        ) as? JSONArray ?: error("Provider application response was invalid.")
+        val providerId = response.optJSONObject(0)?.optString("id").orEmpty()
+        check(providerId.isNotBlank()) { "Provider application did not return an ID." }
+        setNeighborhoodServiceLocation(session, providerId, latitude, longitude)
+        providerId
+    }
+
+    suspend fun setNeighborhoodServiceLocation(
+        session: MarketplaceSession, providerId: String, latitude: Double, longitude: Double
+    ) = withContext(Dispatchers.IO) {
+        request(
+            "/rest/v1/rpc/set_neighborhood_service_location",
+            "POST",
+            JSONObject()
+                .put("p_provider_id", providerId)
+                .put("p_latitude", latitude)
+                .put("p_longitude", longitude),
+            session.accessToken
+        )
+    }
+
     suspend fun listNearbyRepairProviders(
         latitude: Double, longitude: Double, radiusKm: Double = 3.0, category: String? = null
     ): List<NearbyRepairProvider> = withContext(Dispatchers.IO) {
-        require(radiusKm in 2.0..5.0) { "Search radius must be between 2 and 5 km." }
+        require(radiusKm in 2.0..10.0) { "Search radius must be between 2 and 10 km." }
         val body = JSONObject()
             .put("p_latitude", latitude)
             .put("p_longitude", longitude)
@@ -181,6 +248,9 @@ class MarketplaceApi {
                 verificationLevel = item.optString("verification_level", "unverified"),
                 averageRating = item.optDouble("average_rating", 0.0),
                 reviewCount = item.optInt("review_count", 0),
+                availabilityStatus = item.optString("availability_status", "unknown"),
+                openingHours = item.optString("opening_hours"),
+                rentalTerms = item.optString("rental_terms"),
                 distanceKm = item.optDouble("distance_km", 0.0)
             )
         }
@@ -189,7 +259,7 @@ class MarketplaceApi {
     suspend fun listNearbyListings(
         latitude: Double, longitude: Double, radiusKm: Double = 3.0, category: String? = null
     ): List<NeighborhoodListing> = withContext(Dispatchers.IO) {
-        require(radiusKm in 2.0..5.0) { "Search radius must be between 2 and 5 km." }
+        require(radiusKm in 2.0..10.0) { "Search radius must be between 2 and 10 km." }
         val body = JSONObject()
             .put("p_latitude", latitude)
             .put("p_longitude", longitude)
@@ -208,7 +278,7 @@ class MarketplaceApi {
                 itemCondition = item.getString("item_condition"),
                 priceInr = item.optDouble("price_inr", 0.0),
                 swapPreferences = item.optString("swap_preferences"),
-                contactPhone = item.optString("contact_phone"),
+                status = item.optString("status", "active"),
                 city = item.optString("city"),
                 area = item.optString("area"),
                 createdAt = item.optString("created_at"),
@@ -216,6 +286,33 @@ class MarketplaceApi {
             )
         }
     }
+
+    suspend fun listMyNeighborhoodListings(session: MarketplaceSession): List<NeighborhoodListing> =
+        withContext(Dispatchers.IO) {
+            val rows = request(
+                "/rest/v1/neighborhood_listings?select=id,title,description,category,listing_type,item_condition,price_inr,swap_preferences,status,city,area,created_at&seller_id=eq.${encode(session.userId)}&order=created_at.desc&limit=50",
+                "GET",
+                accessToken = session.accessToken
+            ) as? JSONArray ?: JSONArray()
+            (0 until rows.length()).map { index ->
+                val item = rows.getJSONObject(index)
+                NeighborhoodListing(
+                    id = item.getString("id"),
+                    title = item.getString("title"),
+                    description = item.optString("description"),
+                    category = item.getString("category"),
+                    listingType = item.getString("listing_type"),
+                    itemCondition = item.getString("item_condition"),
+                    priceInr = item.optDouble("price_inr", 0.0),
+                    swapPreferences = item.optString("swap_preferences"),
+                    status = item.optString("status", "pending"),
+                    city = item.getString("city"),
+                    area = item.getString("area"),
+                    createdAt = item.optString("created_at"),
+                    distanceKm = 0.0
+                )
+            }
+        }
 
     suspend fun createNeighborhoodListing(
         session: MarketplaceSession,
@@ -241,6 +338,46 @@ class MarketplaceApi {
             ?: error("The listing could not be created.")
     }
 
+    suspend fun getNeighborhoodListingContact(session: MarketplaceSession, listingId: String): String =
+        withContext(Dispatchers.IO) {
+            request(
+                "/rest/v1/rpc/get_neighborhood_listing_contact",
+                "POST",
+                JSONObject().put("p_listing_id", listingId),
+                session.accessToken
+            ) as? String ?: error("Seller contact is not available.")
+        }
+
+    suspend fun updateNeighborhoodListingStatus(
+        session: MarketplaceSession, listingId: String, status: String
+    ) = withContext(Dispatchers.IO) {
+        require(status in setOf("reserved", "sold", "removed"))
+        request(
+            "/rest/v1/rpc/set_neighborhood_listing_status",
+            "POST",
+            JSONObject().put("p_listing_id", listingId).put("p_status", status),
+            session.accessToken
+        )
+    }
+
+    suspend fun getProviderRates(providerId: String): List<ProviderRateCard> =
+        withContext(Dispatchers.IO) {
+            val rows = request(
+                "/rest/v1/service_provider_rates?select=service_name,min_rate,max_rate,rate_unit,notes&provider_id=eq.${encode(providerId)}&is_active=eq.true&order=service_name.asc&limit=50",
+                "GET"
+            ) as? JSONArray ?: JSONArray()
+            (0 until rows.length()).map { index ->
+                val item = rows.getJSONObject(index)
+                ProviderRateCard(
+                    serviceName = item.optString("service_name"),
+                    minRate = item.optDouble("min_rate", 0.0),
+                    maxRate = item.optDouble("max_rate", 0.0),
+                    rateUnit = item.optString("rate_unit", "per job"),
+                    notes = item.optString("notes")
+                )
+            }
+        }
+
     suspend fun getProviderReviews(providerId: String): List<ProviderCommunityReview> =
         withContext(Dispatchers.IO) {
             val rows = request(
@@ -263,7 +400,7 @@ class MarketplaceApi {
     ) = withContext(Dispatchers.IO) {
         require(rating in 1..5)
         request(
-            "/rest/v1/service_provider_reviews",
+            "/rest/v1/service_provider_reviews?on_conflict=provider_id,reviewer_id",
             "POST",
             JSONObject()
                 .put("provider_id", providerId)
@@ -272,6 +409,23 @@ class MarketplaceApi {
                 .put("review_text", reviewText.take(500)),
             session.accessToken,
             prefer = "resolution=merge-duplicates,return=minimal"
+        )
+    }
+
+    suspend fun reportServiceProvider(
+        session: MarketplaceSession, providerId: String, reason: String, details: String = ""
+    ) = withContext(Dispatchers.IO) {
+        require(reason in setOf("spam", "fraud", "unsafe", "misleading", "other"))
+        request(
+            "/rest/v1/service_provider_reports",
+            "POST",
+            JSONObject()
+                .put("provider_id", providerId)
+                .put("reporter_id", session.userId)
+                .put("reason", reason)
+                .put("details", details.take(500)),
+            session.accessToken,
+            prefer = "return=minimal"
         )
     }
 
