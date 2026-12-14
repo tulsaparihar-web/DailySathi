@@ -24,7 +24,7 @@ data class MarketplaceSession(
     val accessToken: String,
     val refreshToken: String,
     val userId: String,
-    val phone: String
+    val phone: String = ""
 )
 
 data class NearbyRepairProvider(
@@ -81,6 +81,22 @@ class MarketplaceApi {
 
     val isConfigured: Boolean
         get() = baseUrl.startsWith("https://") && apiKey.isNotBlank()
+
+    suspend fun createAnonymousSession(): MarketplaceSession = withContext(Dispatchers.IO) {
+        val result = request(
+            path = "/auth/v1/signup",
+            method = "POST",
+            body = JSONObject()
+        )
+        val response = result as? JSONObject ?: error("Invalid anonymous sign-in response")
+        val user = response.optJSONObject("user") ?: error("Anonymous sign-in did not return a user")
+        MarketplaceSession(
+            accessToken = response.getString("access_token"),
+            refreshToken = response.optString("refresh_token"),
+            userId = user.getString("id"),
+            phone = ""
+        )
+    }
 
     suspend fun requestPhoneOtp(phone: String) = withContext(Dispatchers.IO) {
         request(
