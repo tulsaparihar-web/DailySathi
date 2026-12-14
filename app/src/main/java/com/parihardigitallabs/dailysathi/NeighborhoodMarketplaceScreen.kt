@@ -110,7 +110,21 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
             "repair" -> if (category == "All") "electrician OR plumber OR carpenter OR repair service"
                 else category
             "explore" -> (category.takeIf { it != "All" } ?: exploreQuery).trim()
-            "resale" -> ""
+            "resale" -> when (category) {
+                "Furniture" -> "second hand furniture shops, used furniture stores"
+                "Kids items" -> "second hand baby shops, used kids items stores"
+                "Electronics" -> "used electronics shops, refurbished electronics stores"
+                "Mobile & Accessories" -> "used mobile phone shops, second hand mobile stores"
+                "Home Appliances" -> "second hand home appliance shops, used appliances stores"
+                "Books & Stationery" -> "used book shops, second hand book stores"
+                "Home & Kitchen" -> "second hand home goods shops, used kitchenware stores"
+                "Clothing" -> "thrift stores, second hand clothing shops"
+                "Groceries" -> "local grocery stores, wholesale grocery shops"
+                "Sports & Hobby" -> "second hand sports shops, used sports equipment stores"
+                "Tools & Equipment" -> "used tools shops, second hand equipment stores"
+                "Vehicles & Parts" -> "used vehicle dealers, second hand auto parts shops"
+                else -> "second hand shops, thrift stores, used goods stores, resale shops"
+            }
             else -> "local businesses and services"
         }
         if (searchTerm.isBlank()) return
@@ -222,7 +236,9 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
         // Free Google Maps hand-off ensures users can discover existing public businesses
         // even when DailySathi has no registered providers yet. Native Places results can
         // be layered into these in-app results when a restricted Places key is configured.
-        if (selectedSection != "resale") openGoogleMapsNearbySearch(current, selectedSection)
+        // Open Google Maps for all discovery sections, including resale shops.
+        // DailySathi community listings continue loading independently below.
+        openGoogleMapsNearbySearch(current, selectedSection)
         loading = true
         message = null
         scope.launch {
@@ -701,11 +717,22 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
                                 Text(if (showMyListings) {
                                     if (hindi) "बिक्री के लिए कोई वस्तु पोस्ट करें।" else "Post an item when you are ready to sell."
                                 } else {
-                                    if (hindi) "लोकेशन प्राप्त करें और आसपास खोजें, या पहली वस्तु पोस्ट करें।"
-                                    else "Use your location to search nearby, or be the first to post an item."
+                                    if (hindi) "यहाँ DailySathi उपयोगकर्ताओं की पोस्ट दिखती हैं। आसपास की सेकंड-हैंड दुकानों के लिए Google Maps खोजें।"
+                                    else "This section shows items posted by DailySathi users. Search Google Maps for nearby second-hand shops."
                                 }, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
-                                if (!showMyListings) OutlinedButton(onClick = { loadNearby() }) {
-                                    Text(if (hindi) "फिर से खोजें" else "Search again")
+                                if (!showMyListings) {
+                                    OutlinedButton(onClick = {
+                                        val current = location
+                                        if (current == null) requestLocation()
+                                        else openGoogleMapsNearbySearch(current, "resale")
+                                    }) {
+                                        Icon(Icons.Default.Map, contentDescription = null)
+                                        Spacer(Modifier.width(6.dp))
+                                        Text(if (hindi) "Google Maps पर दुकानें खोजें" else "Find shops on Google Maps")
+                                    }
+                                    OutlinedButton(onClick = { loadNearby() }) {
+                                        Text(if (hindi) "फिर से खोजें" else "Search again")
+                                    }
                                 }
                             }
                         }
