@@ -12,7 +12,7 @@ This folder contains the initial database contract for the shared Local Services
 
 ## Setup
 1. Create a Supabase project.
-2. Phone authentication and an SMS provider are not required for the initial free launch.
+2. In Supabase Auth settings, enable Anonymous Sign-Ins. Phone authentication and an SMS provider are not required for the initial free launch.
 3. Open SQL Editor and run the updated `schema.sql`. If the table already exists, the script also makes `owner_id` nullable for anonymous submissions.
 4. Keep the project URL and anon/publishable key in app configuration. Never put a service-role key in the Android app.
 5. Set the trusted `app_metadata.role` claim to `admin` only for designated moderators using a secure server-side admin process. Never let a client set this claim.
