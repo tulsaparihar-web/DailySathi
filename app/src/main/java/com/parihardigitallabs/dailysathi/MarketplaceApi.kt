@@ -1,5 +1,6 @@
 package com.parihardigitallabs.dailysathi
 
+import android.content.Context
 import com.parihardigitallabs.dailysathi.BuildConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -24,7 +25,8 @@ data class MarketplaceSession(
     val accessToken: String,
     val refreshToken: String,
     val userId: String,
-    val phone: String
+    val phone: String = "",
+    val expiresAtMillis: Long = 0L
 )
 
 data class NearbyRepairProvider(
@@ -81,6 +83,51 @@ class MarketplaceApi {
 
     val isConfigured: Boolean
         get() = baseUrl.startsWith("https://") && apiKey.isNotBlank()
+
+    suspend fun createAnonymousSession(): MarketplaceSession = withContext(Dispatchers.IO) {
+        val response = request("/auth/v1/signup", "POST", JSONObject()) as? JSONObject
+            ?: error("Invalid anonymous sign-in response")
+        sessionFromAuthResponse(response)
+    }
+
+    suspend fun restoreOrCreateAnonymousSession(context: Context): MarketplaceSession = withContext(Dispatchers.IO) {
+        val prefs = context.getSharedPreferences("marketplace_auth", Context.MODE_PRIVATE)
+        val access = prefs.getString("access_token", null).orEmpty()
+        val refresh = prefs.getString("refresh_token", null).orEmpty()
+        val userId = prefs.getString("user_id", null).orEmpty()
+        val expiry = prefs.getLong("expires_at", 0L)
+        if (access.isNotBlank() && userId.isNotBlank() && expiry > System.currentTimeMillis() + 60_000L) {
+            return@withContext MarketplaceSession(access, refresh, userId, "", expiry)
+        }
+        val restored = if (refresh.isNotBlank()) runCatching {
+            val response = request(
+                "/auth/v1/token?grant_type=refresh_token",
+                "POST",
+                JSONObject().put("refresh_token", refresh)
+            ) as? JSONObject ?: error("Invalid session refresh response")
+            sessionFromAuthResponse(response)
+        }.getOrNull() else null
+        val session = restored ?: createAnonymousSession()
+        prefs.edit()
+            .putString("access_token", session.accessToken)
+            .putString("refresh_token", session.refreshToken)
+            .putString("user_id", session.userId)
+            .putLong("expires_at", session.expiresAtMillis)
+            .apply()
+        session
+    }
+
+    private fun sessionFromAuthResponse(response: JSONObject): MarketplaceSession {
+        val user = response.optJSONObject("user") ?: error("Anonymous sign-in did not return a user")
+        val expiresAt = System.currentTimeMillis() + response.optLong("expires_in", 3600L) * 1000L
+        return MarketplaceSession(
+            accessToken = response.getString("access_token"),
+            refreshToken = response.optString("refresh_token"),
+            userId = user.getString("id"),
+            phone = user.optString("phone", ""),
+            expiresAtMillis = expiresAt
+        )
+    }
 
     suspend fun requestPhoneOtp(phone: String) = withContext(Dispatchers.IO) {
         request(
@@ -174,6 +221,7 @@ class MarketplaceApi {
         businessName: String,
         category: String,
         contactName: String,
+        phone: String,
         city: String,
         area: String,
         description: String,
@@ -188,7 +236,7 @@ class MarketplaceApi {
             .put("business_name", businessName.trim())
             .put("category", category)
             .put("contact_name", contactName.trim())
-            .put("phone", session.phone)
+            .put("phone", phone.trim())
             .put("city", city.trim())
             .put("area", area.trim())
             .put("description", description.trim())
