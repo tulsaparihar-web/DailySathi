@@ -2,13 +2,13 @@ name: Marketplace SQL CI
 
 on:
   push:
-    branches: [ main, feature/professional-marketplace-release, fix/marketplace-radius-10km ]
+    branches: [ main, feature/professional-marketplace-release, fix/marketplace-radius-10km, integration/marketplace-repair-anonymous-auth ]
     paths:
       - 'backend/supabase/neighborhood_marketplace.sql'
       - 'backend/supabase/migrations/**'
       - '.github/workflows/marketplace-sql-ci.yml'
   pull_request:
-    branches: [ main ]
+    branches: [ main, feature/professional-marketplace-release ]
     paths:
       - 'backend/supabase/neighborhood_marketplace.sql'
       - '.github/workflows/marketplace-sql-ci.yml'
