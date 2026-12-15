@@ -129,30 +129,6 @@ class MarketplaceApi {
         )
     }
 
-    suspend fun requestPhoneOtp(phone: String) = withContext(Dispatchers.IO) {
-        request(
-            path = "/auth/v1/otp",
-            method = "POST",
-            body = JSONObject().put("phone", phone).put("create_user", true)
-        )
-    }
-
-    suspend fun verifyPhoneOtp(phone: String, code: String): MarketplaceSession = withContext(Dispatchers.IO) {
-        val result = request(
-            path = "/auth/v1/verify",
-            method = "POST",
-            body = JSONObject().put("phone", phone).put("token", code).put("type", "sms")
-        )
-        val response = result as? JSONObject ?: error("Invalid OTP verification response")
-        val user = response.getJSONObject("user")
-        MarketplaceSession(
-            accessToken = response.getString("access_token"),
-            refreshToken = response.optString("refresh_token"),
-            userId = user.getString("id"),
-            phone = user.optString("phone", phone)
-        )
-    }
-
     suspend fun listApprovedProviders(
         session: MarketplaceSession?,
         category: String,
