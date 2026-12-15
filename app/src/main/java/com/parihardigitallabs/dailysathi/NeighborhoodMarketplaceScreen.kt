@@ -1188,7 +1188,7 @@ private fun CreateNeighborhoodListingDialog(
                     label = { Text(if (hindi) "संपर्क मोबाइल नंबर" else "Contact phone number") },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone), singleLine = true)
                 Text(if (hindi) "यह नंबर खरीदार को केवल संपर्क करने पर दिखेगा।"
-                    else "Buyers can view this number only when they choose to contact you.",
+                    else "Not Verified — buyers can view this number only when they choose to contact you.",
                     color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
                 OutlinedTextField(value = city, onValueChange = { city = it.take(80) },
                     label = { Text(if (hindi) "शहर" else "City") }, singleLine = true)
