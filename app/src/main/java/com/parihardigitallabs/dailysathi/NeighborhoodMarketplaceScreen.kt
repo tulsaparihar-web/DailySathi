@@ -80,11 +80,8 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
     var myListings by remember { mutableStateOf<List<NeighborhoodListing>>(emptyList()) }
     var showMyListings by remember { mutableStateOf(false) }
     var authPurpose by remember { mutableStateOf("post") }
-    var session by remember { mutableStateOf<MarketplaceSession?>(null) }
     var showPhoneDialog by remember { mutableStateOf(false) }
-    var showOtpDialog by remember { mutableStateOf(false) }
-    var phoneDraft by remember { mutableStateOf("+91") }
-    var otpDraft by remember { mutableStateOf("") }
+    var session by remember { mutableStateOf<MarketplaceSession?>(null) }
     var authBusy by remember { mutableStateOf(false) }
     var showCreateDialog by remember { mutableStateOf(false) }
     var showProviderDialog by remember { mutableStateOf(false) }
@@ -105,12 +102,32 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
     var reviewRating by remember { mutableIntStateOf(5) }
     var reviewDraft by remember { mutableStateOf("") }
 
+    LaunchedEffect(api) {
+        runCatching { api.restoreOrCreateAnonymousSession(context) }
+            .onSuccess { session = it }
+            .onFailure { message = it.message ?: if (hindi) "मार्केटप्लेस सत्र शुरू नहीं हो सका।" else "Could not start a Marketplace session." }
+    }
+
     fun openGoogleMapsNearbySearch(current: Location, selectedSection: String) {
         val searchTerm = when (selectedSection) {
             "repair" -> if (category == "All") "electrician OR plumber OR carpenter OR repair service"
                 else category
             "explore" -> (category.takeIf { it != "All" } ?: exploreQuery).trim()
-            "resale" -> ""
+            "resale" -> when (category) {
+                "Furniture" -> "furniture stores, new furniture shops, second hand furniture shops, used furniture stores"
+                "Kids items" -> "baby stores, kids stores, second hand baby shops, used kids items stores"
+                "Electronics" -> "electronics stores, new electronics shops, used electronics shops, refurbished electronics stores"
+                "Mobile & Accessories" -> "mobile phone stores, new mobile shops, used mobile phone shops, second hand mobile stores"
+                "Home Appliances" -> "home appliance stores, new appliance shops, second hand appliance shops, used appliances stores"
+                "Books & Stationery" -> "book shops, stationery shops, new books stores, used book shops, second hand book stores"
+                "Home & Kitchen" -> "home goods stores, kitchenware shops, new home and kitchen products, second hand home goods shops"
+                "Clothing" -> "clothing stores, fashion shops, thrift stores, second hand clothing shops"
+                "Groceries" -> "grocery stores, supermarkets, local grocery shops, wholesale grocery shops"
+                "Sports & Hobby" -> "sports shops, hobby stores, new sports equipment shops, second hand sports shops"
+                "Tools & Equipment" -> "hardware stores, tool shops, new tools and equipment, used tools shops"
+                "Vehicles & Parts" -> "vehicle dealers, new vehicle showrooms, used vehicle dealers, auto parts shops"
+                else -> "shops selling new and second hand goods, retail stores, thrift stores, used goods stores, resale shops"
+            }
             else -> "local businesses and services"
         }
         if (searchTerm.isBlank()) return
@@ -138,9 +155,9 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
     fun startProviderReport(provider: NearbyRepairProvider) {
         if (session == null) {
             authPurpose = "report_provider"
-            message = if (hindi) "स्थानीय प्रदाता की रिपोर्ट करने के लिए मोबाइल OTP से साइन इन करें।"
-                else "Sign in with phone OTP to report a local provider."
-            showPhoneDialog = true
+            message = if (hindi) "स्थानीय प्रदाता की रिपोर्ट करने के लिए सुरक्षित सत्र आवश्यक है।"
+                else "A Marketplace session is required to report a local provider."
+            message = if (hindi) "सत्र तैयार हो रहा है। कृपया कुछ क्षण बाद पुनः प्रयास करें।" else "Your secure session is initializing. Please try again shortly."
         } else {
             providerReportTarget = provider
         }
@@ -222,7 +239,7 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
         // Free Google Maps hand-off ensures users can discover existing public businesses
         // even when DailySathi has no registered providers yet. Native Places results can
         // be layered into these in-app results when a restricted Places key is configured.
-        if (selectedSection != "resale") openGoogleMapsNearbySearch(current, selectedSection)
+        openGoogleMapsNearbySearch(current, selectedSection)
         loading = true
         message = null
         scope.launch {
@@ -877,8 +894,8 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
                         Text(if (hindi) "अपना अनुभव साझा करें" else "Share your experience",
                             color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
                         if (session == null) {
-                            Text(if (hindi) "समीक्षा देने के लिए मोबाइल OTP से साइन इन करें।"
-                                else "Sign in with phone OTP to submit a review.",
+                            Text(if (hindi) "समीक्षा देने के लिए सुरक्षित सत्र आवश्यक है।"
+                                else "A secure Marketplace session is required to submit a review.",
                                 color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
                         } else {
                             Row(
@@ -945,89 +962,39 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
     if (showPhoneDialog) {
         AlertDialog(
             onDismissRequest = { showPhoneDialog = false },
-            title = { Text(if (hindi) "मोबाइल सत्यापन" else "Phone verification") },
+            title = { Text(if (hindi) "सुरक्षित सत्र" else "Secure Marketplace session") },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(if (hindi) "पोस्ट करने और विक्रेता से संपर्क करने के लिए OTP से साइन इन करें।"
-                        else "Sign in with a one-time code to post an item or contact a seller.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
-                    OutlinedTextField(value = phoneDraft, onValueChange = { phoneDraft = it.filter { c -> c.isDigit() || c == '+' }.take(16) },
-                        label = { Text(if (hindi) "मोबाइल नंबर (+91 सहित)" else "Phone number (include +91)") },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone), singleLine = true)
-                }
+                Text(if (hindi) "SMS OTP की आवश्यकता नहीं है। ऐप सुरक्षित अतिथि सत्र तैयार कर रहा है। कृपया कुछ क्षण बाद पुनः प्रयास करें।"
+                    else "SMS OTP is not required. The app is preparing a secure guest session. Please try again in a moment.")
             },
             confirmButton = {
-                TextButton(enabled = !authBusy && phoneDraft.count { it.isDigit() } in 10..15, onClick = {
+                TextButton(enabled = !authBusy, onClick = {
                     authBusy = true
                     scope.launch {
-                        runCatching { api.requestPhoneOtp(phoneDraft.trim()) }
-                            .onSuccess { showPhoneDialog = false; showOtpDialog = true; message = if (hindi) "OTP भेजा गया है।" else "OTP sent." }
-                            .onFailure { message = it.message ?: "Unable to send OTP." }
+                        runCatching { api.createAnonymousSession() }
+                            .onSuccess { session = it; showPhoneDialog = false }
+                            .onFailure { message = it.message ?: "Unable to start a Marketplace session." }
                         authBusy = false
                     }
-                }) { Text(if (authBusy) "…" else if (hindi) "OTP भेजें" else "Send OTP") }
+                }) { Text(if (authBusy) "…" else if (hindi) "पुनः प्रयास करें" else "Retry") }
             },
-            dismissButton = { TextButton(onClick = { showPhoneDialog = false }) { Text(if (hindi) "रद्द करें" else "Cancel") } }
-        )
-    }
-
-    if (showOtpDialog) {
-        AlertDialog(
-            onDismissRequest = { showOtpDialog = false },
-            title = { Text(if (hindi) "OTP दर्ज करें" else "Enter OTP") },
-            text = {
-                OutlinedTextField(value = otpDraft, onValueChange = { otpDraft = it.filter(Char::isDigit).take(8) },
-                    label = { Text(if (hindi) "SMS कोड" else "SMS code") },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true)
-            },
-            confirmButton = {
-                TextButton(enabled = !authBusy && otpDraft.length >= 4, onClick = {
-                    authBusy = true
-                    scope.launch {
-                        runCatching { api.verifyPhoneOtp(phoneDraft.trim(), otpDraft.trim()) }
-                            .onSuccess {
-                                session = it
-                                showOtpDialog = false
-                                otpDraft = ""
-                                message = if (hindi) "मोबाइल सत्यापित। अब आप पोस्ट कर सकते हैं।" else "Phone verified. You can now post."
-                                if (pendingContactId != null) {
-                                    val listingId = pendingContactId!!
-                                    pendingContactId = null
-                                    runCatching { api.getNeighborhoodListingContact(it, listingId) }
-                                        .onSuccess { phone -> context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$phone"))) }
-                                        .onFailure { message = it.message ?: "Unable to retrieve seller contact." }
-                                } else if (authPurpose == "my") {
-                                    loadMyListings()
-                                } else if (authPurpose == "provider") {
-                                    if (location == null) {
-                                        pendingProviderDialog = true
-                                        requestLocation()
-                                    } else showProviderDialog = true
-                                } else if (authPurpose == "post" && reportTarget == null) {
-                                    showCreateDialog = true
-                                }
-                            }
-                            .onFailure { message = it.message ?: "OTP verification failed." }
-                        authBusy = false
-                    }
-                }) { Text(if (authBusy) "…" else if (hindi) "सत्यापित करें" else "Verify") }
-            },
-            dismissButton = { TextButton(onClick = { showOtpDialog = false }) { Text(if (hindi) "बंद करें" else "Close") } }
+            dismissButton = { TextButton(onClick = { showPhoneDialog = false }) { Text(if (hindi) "बंद करें" else "Close") } }
         )
     }
 
     if (showProviderDialog) {
-        ProviderRegistrationDialog(hindi, session?.phone.orEmpty(), onDismiss = { showProviderDialog = false }) { business, service, contactName, cityName, neighbourhood, details, availability, hours, rentalTerms ->
+        ProviderRegistrationDialog(hindi, onDismiss = { showProviderDialog = false }) { business, service, contactName, phone, cityName, neighbourhood, details, availability, hours, rentalTerms ->
             val currentSession = session
             val currentLocation = location
             if (currentSession == null || currentLocation == null) {
                 message = if (hindi) "पंजीकरण के लिए मोबाइल सत्यापन और लोकेशन आवश्यक है।"
-                    else "Phone verification and location are required to register."
+                    else "A Marketplace session and location are required to register."
             } else {
                 showProviderDialog = false
                 loading = true
                 scope.launch {
                     runCatching {
-                        api.submitVerifiedProvider(currentSession, business, service, contactName, cityName,
+                        api.submitVerifiedProvider(currentSession, business, service, contactName, phone, cityName,
                             neighbourhood, details, currentLocation.latitude, currentLocation.longitude,
                             availability, hours, rentalTerms)
                     }.onSuccess {
@@ -1043,7 +1010,7 @@ internal fun NeighborhoodMarketplaceScreen(hindi: Boolean, modifier: Modifier = 
     }
 
     if (showCreateDialog) {
-        CreateNeighborhoodListingDialog(hindi, session?.phone.orEmpty(), onDismiss = { showCreateDialog = false }) { title, description, cat, type, condition, price, swap, phone, town, neighbourhood ->
+        CreateNeighborhoodListingDialog(hindi, "", onDismiss = { showCreateDialog = false }) { title, description, cat, type, condition, price, swap, phone, town, neighbourhood ->
             val current = location
             if (current == null) {
                 message = if (hindi) "पोस्ट करने से पहले लोकेशन प्राप्त करें।" else "Get your location before posting."
@@ -1217,12 +1184,11 @@ private fun CreateNeighborhoodListingDialog(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true)
                 if (type == "swap") OutlinedTextField(value = swap, onValueChange = { swap = it.take(300) },
                     label = { Text(if (hindi) "किससे बदलना चाहेंगे?" else "What would you swap for?") })
-                OutlinedTextField(value = phone, onValueChange = { },
-                    label = { Text(if (hindi) "सत्यापित संपर्क नंबर" else "Verified contact number") },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone), singleLine = true,
-                    enabled = false)
-                Text(if (hindi) "लिस्टिंग पर यही OTP-सत्यापित नंबर दिखाया जाएगा।"
-                    else "This OTP-verified number will be used for seller contact.",
+                OutlinedTextField(value = phone, onValueChange = { phone = it.filter { ch -> ch.isDigit() || ch == '+' }.take(16) },
+                    label = { Text(if (hindi) "संपर्क मोबाइल नंबर" else "Contact phone number") },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone), singleLine = true)
+                Text(if (hindi) "यह नंबर खरीदार को केवल संपर्क करने पर दिखेगा।"
+                    else "Buyers can view this number only when they choose to contact you.",
                     color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
                 OutlinedTextField(value = city, onValueChange = { city = it.take(80) },
                     label = { Text(if (hindi) "शहर" else "City") }, singleLine = true)
@@ -1381,8 +1347,8 @@ private fun conditionLabel(value: String, hindi: Boolean): String = if (!hindi) 
 }
 @Composable
 private fun ProviderRegistrationDialog(
-    hindi: Boolean, verifiedPhone: String, onDismiss: () -> Unit,
-    onSubmit: (String, String, String, String, String, String, String, String, String) -> Unit
+    hindi: Boolean, onDismiss: () -> Unit,
+    onSubmit: (String, String, String, String, String, String, String, String, String, String) -> Unit
 ) {
     val services = listOf(
         "Electrician", "Plumber", "Mason", "Carpenter", "Painter",
@@ -1396,6 +1362,7 @@ private fun ProviderRegistrationDialog(
     var business by remember { mutableStateOf("") }
     var category by remember { mutableStateOf(services.first()) }
     var contactName by remember { mutableStateOf("") }
+    var phone by remember { mutableStateOf("") }
     var city by remember { mutableStateOf("") }
     var area by remember { mutableStateOf("") }
     var details by remember { mutableStateOf("") }
@@ -1425,8 +1392,12 @@ private fun ProviderRegistrationDialog(
                 }
                 OutlinedTextField(contactName, { contactName = it.take(80) },
                     label = { Text(if (hindi) "संपर्क व्यक्ति" else "Contact person") }, singleLine = true)
-                OutlinedTextField(verifiedPhone, {}, enabled = false,
-                    label = { Text(if (hindi) "OTP-सत्यापित मोबाइल" else "OTP-verified phone") }, singleLine = true)
+                OutlinedTextField(phone, { phone = it.filter { c -> c.isDigit() || c == '+' }.take(16) },
+                    label = { Text(if (hindi) "संपर्क मोबाइल नंबर" else "Contact phone number") },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone), singleLine = true)
+                Text(if (hindi) "यह नंबर सत्यापित नहीं है। आवेदन स्वीकृत होने के बाद ही सार्वजनिक होगा।"
+                    else "Not Verified — this number will be visible only after your application is approved.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
                 OutlinedTextField(city, { city = it.take(80) },
                     label = { Text(if (hindi) "शहर" else "City") }, singleLine = true)
                 OutlinedTextField(area, { area = it.take(100) },
@@ -1460,7 +1431,7 @@ private fun ProviderRegistrationDialog(
         },
         confirmButton = {
             TextButton(enabled = business.trim().length >= 2 && contactName.trim().length >= 2 &&
-                city.trim().length >= 2 && area.trim().length >= 2,
+                phone.count { it.isDigit() } in 10..15 && city.trim().length >= 2 && area.trim().length >= 2,
                 onClick = { onSubmit(business.trim(), category, contactName.trim(), city.trim(), area.trim(),
                     details.trim(), availability, openingHours.trim(), rentalTerms.trim()) }) {
                 Text(if (hindi) "समीक्षा के लिए भेजें" else "Submit for review")
