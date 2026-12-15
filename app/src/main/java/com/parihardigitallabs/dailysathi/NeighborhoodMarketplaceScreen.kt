@@ -1432,7 +1432,7 @@ private fun ProviderRegistrationDialog(
         confirmButton = {
             TextButton(enabled = business.trim().length >= 2 && contactName.trim().length >= 2 &&
                 phone.count { it.isDigit() } in 10..15 && city.trim().length >= 2 && area.trim().length >= 2,
-                onClick = { onSubmit(business.trim(), category, contactName.trim(), city.trim(), area.trim(),
+                onClick = { onSubmit(business.trim(), category, contactName.trim(), phone.trim(), city.trim(), area.trim(),
                     details.trim(), availability, openingHours.trim(), rentalTerms.trim()) }) {
                 Text(if (hindi) "समीक्षा के लिए भेजें" else "Submit for review")
             }
