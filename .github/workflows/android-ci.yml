@@ -81,6 +81,8 @@ jobs:
           } > local.properties
       - name: Run instrumentation tests on Android emulator
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          ANDROID_I_WANT_MY_TCG: "yes"
         with:
           # API 34 Google APIs image is more stable on hosted Ubuntu runners.
           api-level: 34
